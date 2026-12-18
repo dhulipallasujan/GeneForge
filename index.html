@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BreedBook Pro — Complete Plant Breeding, Quantitative Genetics & ML Suite</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f8fafc; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="h-full text-slate-900 flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold text-sm tracking-tight shadow-xs">
+          BB
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-slate-900 tracking-tight text-sm sm:text-base">BreedBook Pro</span>
+          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Research Toolkit • v3.1
+          </span>
+        </div>
+      </div>
+
+      <!-- Primary Workspace Tabs -->
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200/80 overflow-x-auto" role="tablist">
+        <button onclick="switchTab('analyzer')" id="tab-analyzer"
+          class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-white text-slate-900 shadow-xs whitespace-nowrap cursor-pointer">
+          1. Field Designs &amp; Biometrics
+        </button>
+        <button onclick="switchTab('hybrids')" id="tab-hybrids"
+          class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+          2. Hybrid Breeding (L&times;T • Diallel • Heterosis)
+        </button>
+        <button onclick="switchTab('mlstudio')" id="tab-mlstudio"
+          class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+          3. ML Prediction &amp; PCA
+        </button>
+        <button onclick="switchTab('designer')" id="tab-designer"
+          class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+          4. Layout Generator
+        </button>
+        <button onclick="switchTab('pro')" id="tab-pro"
+          class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-emerald-700 hover:text-emerald-800 whitespace-nowrap cursor-pointer">
+          Pro
+        </button>
+        <button onclick="switchTab('genetics')" id="tab-genetics"
+          class="tab-btn px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+          5. Genetics Lab
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Persistent Dataset Ingestion Bar -->
+  <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5">
+    <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-sm sm:text-base font-semibold text-slate-900">Trial &amp; Breeding Dataset Workspace</h1>
+          <p class="text-xs text-slate-500">Upload CSV/TSV or paste directly from Excel. Supports CRD, RCBD, Alpha Lattice, Augmented, Latin Square, Split-Plot, L&times;T, Diallel &amp; MET.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="templateDesignSelect" class="text-xs border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:border-emerald-600">
+            <option value="RCBD">RCBD Blank CSV</option>
+            <option value="CRD">CRD Blank CSV</option>
+            <option value="ALPHA">Alpha Lattice Blank CSV</option>
+            <option value="AUGMENTED">Augmented RCBD Blank CSV</option>
+            <option value="LSD">Latin Square (LSD) Blank CSV</option>
+            <option value="SPLIT">Split-Plot Design Blank CSV</option>
+            <option value="LXT">Line &times; Tester + Parents Blank CSV</option>
+            <option value="DIALLEL">Diallel Crosses Blank CSV</option>
+            <option value="MET">Multi-Environment (MET) Blank CSV</option>
+          </select>
+          <button onclick="downloadBlankTemplate()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+            Download Blank Template
+          </button>
+          <button onclick="toggleIngestionDrawer()" id="btnToggleDrawer" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 cursor-pointer">
+            Hide Upload Box
+          </button>
+          <button onclick="clearDataset()" id="btnClearData" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200 transition-colors cursor-pointer">
+            Clear Data
+          </button>
+        </div>
+      </div>
+
+      <div id="ingestionBody" class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5">
+          <label for="csvFileInput" id="dropZone"
+            class="h-full min-h-[140px] flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-emerald-600 rounded-xl p-4 text-center bg-slate-50/70 hover:bg-emerald-50/30 transition-all cursor-pointer">
+            <svg class="w-7 h-7 text-slate-400 mb-1.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            <span class="text-xs sm:text-sm font-medium text-slate-800">Drop CSV / TSV file here or click to browse</span>
+            <span class="text-[11px] text-slate-500 mt-1">Auto-detects Design Columns, Parents/Crosses &amp; Multiple Traits</span>
+            <input id="csvFileInput" type="file" accept=".csv,.tsv,.txt" class="hidden" onchange="handleFileUpload(event)" />
+          </label>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="pasteArea" class="text-xs font-medium text-slate-700">Or Paste Directly from Excel / Google Sheets</label>
+            <span id="parseStatus" class="text-xs font-mono-num text-slate-400">Awaiting user dataset</span>
+          </div>
+          <textarea id="pasteArea" rows="3"
+            placeholder="Paste header row + observations here..."
+            class="w-full flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-mono-num text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15"></textarea>
+          <div class="mt-2 flex items-center justify-between">
+            <span class="text-[11px] text-slate-500">Handles <code class="bg-slate-100 px-1 rounded">NA</code>, blanks, and multi-trait columns automatically.</span>
+            <button onclick="parsePastedText()"
+              class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs transition-colors cursor-pointer">
+              Analyze Dataset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column Mapping Control Bar -->
+      <div id="mappingBar" class="hidden bg-slate-50 border-t border-slate-200 px-5 py-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 items-end">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Experimental Design</label>
+            <select id="mapDesign" onchange="runAllAnalyses()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-semibold text-slate-800">
+              <option value="RCBD">RCBD (Replicated)</option>
+              <option value="CRD">CRD (Completely Randomized)</option>
+              <option value="ALPHA">Alpha Lattice</option>
+              <option value="AUGMENTED">Augmented RCBD</option>
+              <option value="LSD">Latin Square (LSD)</option>
+              <option value="SPLIT">Split-Plot Design</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1" id="lblMapGeno">Genotype / Sub-Plot</label>
+            <select id="mapGenotype" onchange="runAllAnalyses()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-mono-num text-slate-800"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1" id="lblMapRep">Rep / Block / Row</label>
+            <select id="mapRep" onchange="runAllAnalyses()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-mono-num text-slate-800"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1" id="lblMapSub">SubBlk / Col / MainPlot</label>
+            <select id="mapSubBlock" onchange="runAllAnalyses()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-mono-num text-slate-800"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Env / Location Col</label>
+            <select id="mapEnv" onchange="runAllAnalyses()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-mono-num text-slate-800"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Primary Target Trait</label>
+            <select id="mapPrimaryTrait" onchange="runAllAnalyses()" class="w-full text-xs border border-emerald-400 rounded-lg px-2 py-1.5 bg-emerald-50/60 font-mono-num font-semibold text-emerald-950"></select>
+          </div>
+          <div>
+            <button onclick="exportFullReportCSV()" class="w-full px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
+              Export CSV Report
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: FIELD DESIGNS, BIOMETRICS, PATH ANALYSIS & GxE                 -->
+    <!-- ===================================================================== -->
+    <section id="view-analyzer" class="space-y-6">
+
+      <div id="emptyStatePanel" class="bg-white border border-slate-200 rounded-xl p-10 text-center">
+        <div class="max-w-2xl mx-auto space-y-3">
+          <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto font-mono-num text-sm font-bold">
+            H&sup2;
+          </div>
+          <h2 class="text-base font-semibold text-slate-900">Complete Biometrical &amp; Quantitative Genetics Workspace</h2>
+          <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+            Upload your fieldbook CSV or paste from Excel above. Supports <strong>CRD, RCBD, Alpha Lattice, Augmented RCBD, Latin Square, Split-Plot</strong>, <strong>Line &times; Tester (GCA/SCA)</strong>, <strong>Diallel</strong>, <strong>Heterosis (MPH/BPH/SH)</strong>, <strong>Path Coefficient Analysis</strong>, <strong>Selection Indices</strong>, <strong>AMMI/Finlay-Wilkinson G&times;E</strong>, and <strong>4-Model ML Prediction</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div id="resultsContainer" class="hidden space-y-6">
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="kpiGrid"></div>
+
+        <!-- Sub-navigation inside Tab 1 -->
+        <div class="border-b border-slate-200 flex flex-wrap gap-5 text-xs sm:text-sm font-medium">
+          <button onclick="switchSubTab('anova')" id="subtab-anova" class="subtab-btn pb-2.5 border-b-2 border-emerald-700 text-emerald-800 font-semibold cursor-pointer">
+            ANOVA &amp; Genetic Parameters
+          </button>
+          <button onclick="switchSubTab('genotypes')" id="subtab-genotypes" class="subtab-btn pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">
+            Genotype Means &amp; Shrinkage Scores
+          </button>
+          <button onclick="switchSubTab('path')" id="subtab-path" class="subtab-btn pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">
+            Path Coefficient Analysis
+          </button>
+          <button onclick="switchSubTab('selindex')" id="subtab-selindex" class="subtab-btn pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">
+            Selection Index
+          </button>
+          <button onclick="switchSubTab('multitrait')" id="subtab-multitrait" class="subtab-btn pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">
+            All-Trait &amp; Correlation
+          </button>
+          <button onclick="switchSubTab('gxe')" id="subtab-gxe" class="subtab-btn pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">
+            G&times;E &amp; AMMI Stability
+          </button>
+        </div>
+
+        <!-- SUBTAB 1: ANOVA & GENETIC VARIABILITY -->
+        <div id="subview-anova" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-900" id="anovaTitle">Analysis of Variance (ANOVA)</h3>
+              <span class="text-[11px] font-mono-num text-slate-500" id="anovaTraitBadge"></span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-2.5 px-4">Source of Variation</th>
+                    <th class="py-2.5 px-3 text-right">df</th>
+                    <th class="py-2.5 px-3 text-right">Sum of Sq</th>
+                    <th class="py-2.5 px-3 text-right">Mean Sq</th>
+                    <th class="py-2.5 px-3 text-right">F-Value</th>
+                    <th class="py-2.5 px-4 text-right">p-Value</th>
+                  </tr>
+                </thead>
+                <tbody id="anovaTableBody" class="divide-y divide-slate-100 text-xs font-mono-num text-slate-800"></tbody>
+              </table>
+            </div>
+            <div id="anovaFootnote" class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200">
+              <h3 class="text-sm font-semibold text-slate-900">Quantitative Genetic Parameters</h3>
+            </div>
+            <div class="divide-y divide-slate-100 text-xs" id="geneticParamsList"></div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: GENOTYPE MEANS & BLUPS -->
+        <div id="subview-genotypes" class="hidden bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Genotype Means, Heritability-Weighted Shrinkage Scores &amp; Selection Cutoffs</h3>
+              <p class="text-xs text-slate-500">This is a simple heritability-weighted shrinkage score, NOT a mixed-model BLUP. REML/GBLUP requires a fitted mixed model and is not calculated here.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs text-slate-600">Top Selection %:</label>
+              <input type="number" id="selectionIntensityInput" value="15" min="1" max="50" onchange="runAllAnalyses()"
+                class="w-16 text-xs font-mono-num border border-slate-300 rounded-lg px-2 py-1 text-right" />
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-[500px]">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="py-2.5 px-4">Rank</th>
+                  <th class="py-2.5 px-4">Genotype / Entry</th>
+                  <th class="py-2.5 px-3">Type</th>
+                  <th class="py-2.5 px-3 text-right">n</th>
+                  <th class="py-2.5 px-3 text-right">Adjusted Mean</th>
+                  <th class="py-2.5 px-3 text-right">Shrinkage Score*</th>
+                  <th class="py-2.5 px-3 text-right">% Over Grand Mean</th>
+                  <th class="py-2.5 px-4 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="genotypeTableBody" class="divide-y divide-slate-100 text-xs font-mono-num text-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: PATH COEFFICIENT ANALYSIS (DEWEY & LU) -->
+        <div id="subview-path" class="hidden bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Path Coefficient Analysis (Direct &amp; Indirect Effects on <span id="pathTargetTrait" class="font-mono-num text-emerald-800"></span>)</h3>
+              <p class="text-xs text-slate-500">Bold diagonal values show Direct Path Effects (P<sub>iy</sub>); off-diagonal values show Indirect Effects via secondary traits (r<sub>ij</sub> &times; P<sub>jy</sub>).</p>
+            </div>
+            <span id="pathResidualBadge" class="text-xs font-mono-num px-3 py-1 rounded-md bg-slate-100 text-slate-800 border border-slate-200 font-semibold"></span>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-lg" id="pathMatrixContainer"></div>
+        </div>
+
+        <!-- SUBTAB 4: MULTI-TRAIT SELECTION INDEX -->
+        <div id="subview-selindex" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4 h-fit">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Trait Economic Weights</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Positive weights (+1) maximize traits; negative weights (-0.5) minimize traits (e.g. flowering days).</p>
+            </div>
+            <div id="indexWeightsList" class="space-y-2.5"></div>
+            <button onclick="computeSelectionIndex()" class="w-full py-2 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer">
+              Recalculate Selection Index
+            </button>
+          </div>
+          <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200">
+              <h3 class="text-sm font-semibold text-slate-900">Multi-Trait Composite Selection Ranking (H&sup2;-Weighted Index)</h3>
+            </div>
+            <div class="overflow-x-auto max-h-[480px]">
+              <table class="w-full text-left border-collapse text-xs font-mono-num">
+                <thead id="selIndexHead" class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase sticky top-0"></thead>
+                <tbody id="selIndexBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 5: ALL-TRAIT SUMMARY & CORRELATION -->
+        <div id="subview-multitrait" class="hidden space-y-6">
+          <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200">
+              <h3 class="text-sm font-semibold text-slate-900">All-Trait Genetic Variability Comparison</h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-2.5 px-4">Trait</th>
+                    <th class="py-2.5 px-3 text-right">Mean</th>
+                    <th class="py-2.5 px-3 text-right">Range</th>
+                    <th class="py-2.5 px-3 text-right">F-Genotype</th>
+                    <th class="py-2.5 px-3 text-right">H&sup2; (%)</th>
+                    <th class="py-2.5 px-3 text-right">GCV (%)</th>
+                    <th class="py-2.5 px-3 text-right">PCV (%)</th>
+                    <th class="py-2.5 px-3 text-right">GAM (%)</th>
+                    <th class="py-2.5 px-4 text-right">CV (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="multiTraitTableBody" class="divide-y divide-slate-100 text-xs font-mono-num text-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-slate-200">
+              <h3 class="text-sm font-semibold text-slate-900">Genotype-Mean Pearson Correlation Matrix (r)</h3>
+            </div>
+            <div class="overflow-x-auto p-4" id="correlationMatrixContainer"></div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 6: GxE & AMMI STABILITY -->
+        <div id="subview-gxe" class="hidden bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900">Multi-Environment Trial (MET) &amp; G&times;E Stability (Finlay-Wilkinson, Eberhart-Russell &amp; AMMI IPCA1)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Select your <strong>Env / Location Col</strong> in the mapping bar above (requires &ge; 2 locations/seasons).</p>
+          </div>
+          <div id="gxeContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: HYBRID BREEDING (LINE x TESTER, DIALLEL & HETEROSIS)           -->
+    <!-- ===================================================================== -->
+    <section id="view-hybrids" class="hidden space-y-6">
+      <div class="bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Hybrid Breeding, Combining Ability &amp; Heterosis Suite</h2>
+            <p class="text-xs text-slate-500">Map your Line (Female), Tester (Male), and Type (Parent / Cross / Check) columns from your uploaded CSV.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="hybridModeSelect" onchange="runHybridAnalysis()" class="text-xs border border-slate-300 rounded-lg px-3 py-1.5 bg-white font-semibold text-slate-800">
+              <option value="LXT">Line &times; Tester (GCA, SCA &amp; Gene Action)</option>
+              <option value="DIALLEL">Diallel Cross Analysis (Griffing's GCA &amp; SCA)</option>
+            </select>
+            <button onclick="runHybridAnalysis()" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer">
+              Run Hybrid Analysis
+            </button>
+          </div>
+        </div>
+
+        <div id="hybridEmptyMsg" class="text-xs text-slate-500 py-6 text-center">
+          Upload a Line &times; Tester or Diallel CSV (download a blank template from the top-right dropdown to see exact column headers).
+        </div>
+
+        <div id="hybridControlsAndResults" class="hidden space-y-6">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Female / Line Col</label>
+              <select id="hybLineCol" onchange="runHybridAnalysis()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-mono-num"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Male / Tester Col</label>
+              <select id="hybTesterCol" onchange="runHybridAnalysis()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-mono-num"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Entry Role Col (Parent/Cross/Check)</label>
+              <select id="hybRoleCol" onchange="runHybridAnalysis()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-mono-num"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Standard Check Name</label>
+              <input type="text" id="hybCheckName" placeholder="e.g., Check_1" onchange="runHybridAnalysis()" class="w-full text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white font-mono-num" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Trait</label>
+              <select id="hybTraitCol" onchange="runHybridAnalysis()" class="w-full text-xs border border-emerald-400 rounded-lg px-2 py-1.5 bg-emerald-50/60 font-mono-num font-semibold"></select>
+            </div>
+          </div>
+
+          <!-- Combining Ability ANOVA + Gene Action -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 border border-slate-200 rounded-xl overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-900" id="hybAnovaHeading">
+                Combining Ability ANOVA
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs font-mono-num">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-[11px] text-slate-500 uppercase bg-white">
+                      <th class="py-2 px-4">Source</th>
+                      <th class="py-2 px-3 text-right">df</th>
+                      <th class="py-2 px-3 text-right">SS</th>
+                      <th class="py-2 px-3 text-right">MS</th>
+                      <th class="py-2 px-4 text-right">F-Value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hybAnovaBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="lg:col-span-5 border border-slate-200 rounded-xl overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-900">
+                Genetic Variance Components &amp; Proportional Contribution
+              </div>
+              <div id="hybGeneActionList" class="divide-y divide-slate-100 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- GCA Effects Table -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-900">
+                General Combining Ability (GCA) Effects — Parents
+              </div>
+              <div class="overflow-x-auto max-h-[340px]">
+                <table class="w-full text-left border-collapse text-xs font-mono-num">
+                  <thead class="bg-white border-b border-slate-200 text-[11px] text-slate-500 uppercase sticky top-0">
+                    <tr>
+                      <th class="py-2 px-4">Parent</th>
+                      <th class="py-2 px-3">Role</th>
+                      <th class="py-2 px-3 text-right">Mean</th>
+                      <th class="py-2 px-4 text-right">GCA Effect (g<sub>i</sub>)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hybGcaBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- SCA & Heterosis Table -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-900">
+                SCA Effects &amp; Heterosis (MPH%, BPH%, Standard Heterosis%)
+              </div>
+              <div class="overflow-x-auto max-h-[340px]">
+                <table class="w-full text-left border-collapse text-xs font-mono-num">
+                  <thead class="bg-white border-b border-slate-200 text-[11px] text-slate-500 uppercase sticky top-0">
+                    <tr>
+                      <th class="py-2 px-3">Hybrid Cross</th>
+                      <th class="py-2 px-2 text-right">F1 Mean</th>
+                      <th class="py-2 px-2 text-right">SCA (s<sub>ij</sub>)</th>
+                      <th class="py-2 px-2 text-right">MPH %</th>
+                      <th class="py-2 px-2 text-right">BPH %</th>
+                      <th class="py-2 px-3 text-right">Std Het %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="hybScaHetBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: MACHINE LEARNING PREDICTION, MODEL BENCHMARK & SIMULATOR       -->
+    <!-- ===================================================================== -->
+    <section id="view-mlstudio" class="hidden space-y-6">
+      <div id="mlEmptyNotice" class="bg-white border border-slate-200 rounded-xl p-10 text-center">
+        <h2 class="text-base font-semibold text-slate-900">Machine Learning Studio Awaits Multi-Trait Data</h2>
+        <p class="text-xs text-slate-500 mt-1 max-w-lg mx-auto">Upload or paste a dataset with at least 2 numeric trait columns in the bar above to train and cross-validate 4 ML models (OLS, Ridge, Random Forest Ensemble, KNN), run PCA, cluster germplasm, and simulate trait combinations.</p>
+      </div>
+
+      <div id="mlWorkspace" class="hidden space-y-6">
+        <div class="bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">4-Model Machine Learning Benchmark (Leave-One-Out CV)</h2>
+              <p class="text-xs text-slate-500">Trains and evaluates 4 predictive algorithms using secondary traits to predict <span id="mlTargetBadge" class="font-mono-num font-semibold text-emerald-800"></span>.</p>
+            </div>
+            <span id="bestModelBadge" class="text-xs font-mono-num px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="mlModelCards"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Interactive Ideotype &amp; Yield Simulator</h3>
+              <p class="text-xs text-slate-500">Adjust secondary trait sliders to predict expected <span id="simTargetLabel" class="font-mono-num font-semibold"></span> in real time.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">Predicted Target Trait</div>
+                <div class="text-2xl font-bold font-mono-num text-emerald-950 mt-0.5" id="simPredictedValue">—</div>
+              </div>
+              <div class="text-right text-xs font-mono-num text-emerald-800" id="simDeltaGrandMean"></div>
+            </div>
+            <div id="simulatorSliders" class="space-y-3 max-h-[340px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900">Genotype Observed vs. ML Cross-Validated Predictions</h3>
+              <p class="text-xs text-slate-500">Compare actual field performance against Ridge L2 and Random Forest predictions</p>
+            </div>
+            <div class="overflow-x-auto max-h-[420px] border border-slate-200 rounded-lg">
+              <table class="w-full text-left border-collapse text-xs font-mono-num">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase sticky top-0">
+                  <tr>
+                    <th class="py-2 px-3">Genotype</th>
+                    <th class="py-2 px-3 text-right">Observed</th>
+                    <th class="py-2 px-3 text-right">Ridge Pred</th>
+                    <th class="py-2 px-3 text-right">Random Forest</th>
+                    <th class="py-2 px-3 text-right">Best Residual</th>
+                  </tr>
+                </thead>
+                <tbody id="mlPredTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-6 bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">Principal Component Analysis (PCA Biplot)</h3>
+                <p class="text-xs text-slate-500">Genotype scores &amp; trait loading vectors (PC1 vs PC2)</p>
+              </div>
+              <span id="pcaVarianceBadge" class="text-xs font-mono-num px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200"></span>
+            </div>
+            <div class="border border-slate-200 rounded-lg bg-slate-50 p-2 flex justify-center">
+              <svg id="pcaSvg" viewBox="0 0 460 320" class="w-full max-w-[460px] h-auto"></svg>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs font-mono-num">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+                    <th class="py-1.5 px-2">Component</th>
+                    <th class="py-1.5 px-2 text-right">Eigenvalue</th>
+                    <th class="py-1.5 px-2 text-right">Variance %</th>
+                    <th class="py-1.5 px-2 text-right">Cumulative %</th>
+                  </tr>
+                </thead>
+                <tbody id="pcaEigenBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">K-Means Germplasm Divergence Clustering</h3>
+                <p class="text-xs text-slate-500">Group accessions into clusters for parental selection</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="text-xs text-slate-600">Clusters (K):</label>
+                <select id="kmeansKSelect" onchange="runAllAnalyses()" class="text-xs font-mono-num border border-slate-300 rounded-lg px-2 py-1 bg-white">
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs font-mono-num">
+                <thead id="clusterHead" class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase"></thead>
+                <tbody id="clusterBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div>
+              <h4 class="text-xs font-semibold text-slate-700 mb-2">Cluster Membership</h4>
+              <div id="clusterMembersList" class="space-y-2 max-h-[220px] overflow-y-auto text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: FIELD TRIAL LAYOUT DESIGNER                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-designer" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-4 bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4 h-fit">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Experimental Field Layout Designer</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Generate randomized fieldbooks &amp; plot maps ready for field data collection.</p>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Experimental Design</label>
+            <select id="desType" onchange="toggleDesignInputs()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white font-medium">
+              <option value="RCBD">Randomized Complete Block Design (RCBD)</option>
+              <option value="CRD">Completely Randomized Design (CRD)</option>
+              <option value="ALPHA">Alpha Lattice Design (Incomplete Blocks)</option>
+              <option value="AUGMENTED">Augmented Block Design (Unreplicated + Checks)</option>
+              <option value="LSD">Latin Square Design (v &times; v)</option>
+              <option value="SPLIT">Split-Plot Design (Main Plot &times; Sub-Plot)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block font-medium text-slate-700 mb-1" id="lblGenotypes">Genotypes / Sub-Plots (v)</label>
+              <input type="number" id="desGenotypes" value="20" min="3" max="500" class="w-full font-mono-num border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-medium text-slate-700 mb-1" id="lblReps">Replications / Blocks (r)</label>
+              <input type="number" id="desReps" value="3" min="2" max="20" class="w-full font-mono-num border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+          </div>
+
+          <div id="alphaBlockInput" class="hidden">
+            <label class="block font-medium text-slate-700 mb-1">Plots per Incomplete Block (k)</label>
+            <input type="number" id="desBlockSize" value="5" min="2" max="50" class="w-full font-mono-num border border-slate-300 rounded-lg px-3 py-2" />
+            <p class="text-[11px] text-slate-500 mt-1">Must divide total genotypes evenly (v = k &times; s).</p>
+          </div>
+
+          <div id="augCheckInput" class="hidden">
+            <label class="block font-medium text-slate-700 mb-1">Number of Replicated Check Varieties (c)</label>
+            <input type="number" id="desChecks" value="3" min="2" max="15" class="w-full font-mono-num border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+
+          <div id="splitMainInput" class="hidden">
+            <label class="block font-medium text-slate-700 mb-1">Main-Plot Factor Levels (a)</label>
+            <input type="number" id="desMainPlots" value="3" min="2" max="15" class="w-full font-mono-num border border-slate-300 rounded-lg px-3 py-2" />
+          </div>
+
+          <div>
+            <label class="block font-medium text-slate-700 mb-1">Optional Custom Entry Names (one per line)</label>
+            <textarea id="desCustomNames" rows="3" placeholder="Leave blank for G-01, G-02... or paste your entry names"
+              class="w-full font-mono-num border border-slate-300 rounded-lg px-3 py-2 text-xs"></textarea>
+          </div>
+
+          <div class="pt-1 flex gap-2">
+            <button onclick="generateFieldDesign()" class="flex-1 py-2 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors cursor-pointer">
+              Randomize Layout
+            </button>
+            <button onclick="downloadFieldbookCSV()" id="btnDownloadFieldbook" disabled class="py-2 px-3 rounded-lg bg-slate-900 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold transition-colors cursor-pointer">
+              Export CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl shadow-xs p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 pb-3">
+          <div>
+            <h3 class="text-sm font-semibold text-slate-900" id="fieldMapTitle">Field Map Preview</h3>
+            <p class="text-xs text-slate-500" id="fieldMapSubtitle">Configure parameters on the left and click Randomize Layout.</p>
+          </div>
+          <span id="fieldStatsBadge" class="hidden text-xs font-mono-num px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 border border-slate-200"></span>
+        </div>
+        <div id="fieldMapContainer" class="space-y-4 max-h-[600px] overflow-y-auto pr-1">
+          <div class="text-center py-16 text-xs text-slate-400">No layout generated yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: PRO LICENSE & QUANTITATIVE GENETICS CONSULTING                 -->
+    <!-- ===================================================================== -->
+    <section id="view-pro" class="hidden max-w-4xl mx-auto py-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white border border-slate-200 rounded-xl shadow-xs p-6 flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Season Pass • Unlimited Trials
+            </span>
+            <h2 class="text-xl font-bold text-slate-900">BreedBook Pro Researcher License</h2>
+            <div class="flex items-baseline gap-1">
+              <span class="text-3xl font-bold font-mono-num text-slate-900">&#8377;1,499</span>
+              <span class="text-xs text-slate-500">/ season (Kharif or Rabi)</span>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-600 pt-2">
+              <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> CRD, RCBD, Alpha Lattice, Augmented, Latin Square &amp; Split-Plot</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> Line &times; Tester (GCA/SCA), Diallel, Heterosis &amp; Path Analysis</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> 4-Model ML Yield Prediction, Simulator, PCA &amp; K-Means Clustering</li>
+              <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">&#10003;</span> Priority support for M.Sc., Ph.D. &amp; seed R&amp;D trials</li>
+            </ul>
+          </div>
+          <a href="https://rzp.io/l/YOUR_RAZORPAY_PAYMENT_LINK" target="_blank" rel="noopener noreferrer"
+            class="block w-full text-center py-2.5 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors">
+            Activate Season Pass via Razorpay
+          </a>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl shadow-xs p-6 flex flex-col justify-between space-y-6">
+          <div class="space-y-3">
+            <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+              Custom Biometrics &amp; Genomic Selection
+            </span>
+            <h2 class="text-xl font-bold text-slate-900">MET, AMMI/GGE &amp; Genomic Prediction Consulting</h2>
+            <p class="text-xs text-slate-600 leading-relaxed pt-1">
+              Need Multi-Environment Trial (MET) GGE Biplot stability modeling, spatial field correction (SpATS), or Genomic Selection (GBLUP / rrBLUP) for your breeding program or thesis?
+            </p>
+            <ul class="space-y-2 text-xs text-slate-600 pt-1">
+              <li class="flex items-center gap-2"><span class="text-slate-900 font-bold">&bull;</span> Mixed-model REML variance components &amp; GBLUP breeding values</li>
+              <li class="flex items-center gap-2"><span class="text-slate-900 font-bold">&bull;</span> Publication-ready tables &amp; figures delivered in 48 hrs</li>
+            </ul>
+          </div>
+          <p class="text-xs text-slate-500">Custom-analysis contact details have not been configured yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENETICS LAB: validated standalone utilities -->
+    <section id="view-genetics" class="hidden space-y-6">
+      <div class="bg-gradient-to-r from-emerald-950 to-teal-800 rounded-2xl p-6 sm:p-8 text-white">
+        <p class="text-xs uppercase tracking-[.2em] text-emerald-200 font-semibold">BreedBook Research Toolkit</p>
+        <h2 class="text-2xl sm:text-3xl font-bold mt-2">Genetics Lab</h2>
+        <p class="text-sm text-emerald-100 mt-2 max-w-3xl">Focused utilities for quantitative genetics, population genetics, linkage analysis and molecular sequence exploration. Each tool states its assumptions so results are not mistaken for a full research analysis.</p>
+      </div>
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <div class="flex items-start justify-between gap-3"><div><p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Quantitative genetics</p><h3 class="text-lg font-bold mt-1">Genetic parameters from variance components</h3></div><span class="text-[10px] rounded-full bg-emerald-50 text-emerald-800 px-2 py-1">Entry-mean basis</span></div>
+          <p class="text-xs text-slate-500 mt-2">Enter variance components estimated from a suitable replicated trial model. Assumes independent genotypic and residual components and a balanced r-replicate design.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            <label class="text-xs text-slate-600">Genotypic variance σ²g<input id="qg-vg" type="number" min="0" step="any" value="12" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+            <label class="text-xs text-slate-600">Residual variance σ²e<input id="qg-ve" type="number" min="0" step="any" value="24" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+            <label class="text-xs text-slate-600">Replications r<input id="qg-r" type="number" min="1" step="1" value="3" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+            <label class="text-xs text-slate-600">Grand mean<input id="qg-mean" type="number" step="any" value="50" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+          </div>
+          <button onclick="calculateGeneticParameters()" class="mt-4 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Calculate parameters</button>
+          <div id="qg-output" class="mt-4" aria-live="polite"><p class="text-xs text-slate-400">Enter values and calculate to see results.</p></div>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-700">Population genetics</p><h3 class="text-lg font-bold mt-1">Hardy–Weinberg equilibrium</h3>
+          <p class="text-xs text-slate-500 mt-2">For a diploid autosomal biallelic locus. Enter observed counts of the three genotypes; allele frequencies are estimated from this sample.</p>
+          <div class="grid grid-cols-3 gap-3 mt-4">
+            <label class="text-xs text-slate-600">AA count<input id="hwe-aa" type="number" min="0" step="1" value="40" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+            <label class="text-xs text-slate-600">Aa count<input id="hwe-ab" type="number" min="0" step="1" value="40" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+            <label class="text-xs text-slate-600">aa count<input id="hwe-bb" type="number" min="0" step="1" value="20" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+          </div>
+          <button onclick="calculateHWE()" class="mt-4 px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold">Test equilibrium</button>
+          <div id="hwe-output" class="mt-4" aria-live="polite"><p class="text-xs text-slate-400">Expected genotype counts and Pearson χ² will appear here.</p></div>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Linkage analysis</p><h3 class="text-lg font-bold mt-1">Recombination &amp; map distance</h3>
+          <p class="text-xs text-slate-500 mt-2">For a two-locus testcross or equivalent phase-known progeny classification. Enter total recombinant and parental progeny counts.</p>
+          <div class="grid grid-cols-2 gap-3 mt-4">
+            <label class="text-xs text-slate-600">Recombinant progeny<input id="link-rec" type="number" min="0" step="1" value="120" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+            <label class="text-xs text-slate-600">Parental progeny<input id="link-par" type="number" min="0" step="1" value="880" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label>
+          </div>
+          <button onclick="calculateLinkage()" class="mt-4 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">Calculate linkage</button>
+          <div id="link-output" class="mt-4" aria-live="polite"><p class="text-xs text-slate-400">Recombination fraction and mapping estimates will appear here.</p></div>
+        </article>
+
+        <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-fuchsia-700">Molecular genetics</p><h3 class="text-lg font-bold mt-1">DNA sequence explorer</h3>
+          <p class="text-xs text-slate-500 mt-2">Paste an unambiguous DNA sequence using A, C, G and T. Whitespace and FASTA header lines are ignored.</p>
+          <textarea id="seq-input" rows="4" placeholder=">sequence_1&#10;ATGCGTACGTAG" class="mt-3 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs"></textarea>
+          <button onclick="analyzeDNASequence()" class="mt-3 px-4 py-2 rounded-lg bg-fuchsia-700 hover:bg-fuchsia-800 text-white text-sm font-semibold">Analyze sequence</button>
+          <div id="seq-output" class="mt-4" aria-live="polite"><p class="text-xs text-slate-400">Length, nucleotide composition, GC content, RNA transcript and reverse complement will appear here.</p></div>
+        </article>
+      </div>
+      <article class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+        <div><p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Server-side research engine</p><h3 class="text-lg font-bold mt-1">REML / BLUP · GBLUP · GWAS API console</h3><p class="text-xs text-slate-500 mt-1">Connect the separately deployed Python research API. The static Cloudflare site cannot run Python or R locally.</p></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3"><label class="text-xs text-slate-600">API base URL<input id="bb-api-url" type="url" placeholder="https://your-api-service.example.com" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label><label class="text-xs text-slate-600">API key (if configured)<input id="bb-api-key" type="password" autocomplete="off" placeholder="X-API-Key" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"></label><label class="text-xs text-slate-600">Analysis endpoint<select id="bb-api-endpoint" onchange="loadApiExample()" class="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm"><option value="/v1/reml/blup">REML / BLUP (phenotype + genotype + optional block)</option><option value="/v1/genomic/gblup">GBLUP (phenotype + marker dosage matrix)</option><option value="/v1/gwas/scan">GWAS scan (LM or approximate MLM)</option></select></label></div>
+        <label class="block text-xs text-slate-600">Request JSON<textarea id="bb-api-payload" rows="9" spellcheck="false" class="mt-1 w-full rounded-lg border border-slate-300 p-3 font-mono text-xs"></textarea></label>
+        <div class="flex flex-wrap items-center gap-2"><button onclick="runResearchApi()" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Run research analysis</button><a id="bb-api-docs" href="#" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-700 underline">Open API documentation</a><span id="bb-api-status" class="text-xs text-slate-500" aria-live="polite"></span></div>
+        <pre id="bb-api-output" class="hidden whitespace-pre-wrap break-words bg-slate-950 text-emerald-100 rounded-lg p-4 text-xs overflow-auto max-h-96"></pre>
+        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-950"><strong>Deployment requirement:</strong> deploy the included <code>backend/</code> Docker service separately and paste its HTTPS URL above. Do not expose a public endpoint containing private breeding data until authentication, rate limits, private storage and retention controls are configured.</div>
+      </article>
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-950"><strong>Scientific-use note:</strong> Browser utilities and API analyses are model-specific. Check design structure, ploidy, inheritance, marker QC, missingness, population structure and validation scheme. The API explicitly reports limitations; do not interpret an exploratory model as a publication-ready result without independent validation.</div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // GLOBAL STATE
+    // =========================================================================
+    let rawRows = [];
+    let headers = [];
+    let numericCols = [];
+    let lastAnalysisResult = null;
+    let cachedTraitResults = [];
+    let cachedMLState = null;
+    let generatedFieldbook = [];
+    let drawerVisible = true;
+
+    // =========================================================================
+    // NAVIGATION & DRAWER
+    // =========================================================================
+    function switchTab(tab) {
+      ['analyzer', 'hybrids', 'mlstudio', 'designer', 'pro', 'genetics'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+          btn.classList.add('text-slate-600');
+        }
+      });
+    }
+
+    function switchSubTab(sub) {
+      ['anova', 'genotypes', 'path', 'selindex', 'multitrait', 'gxe'].forEach(s => {
+        document.getElementById('subview-' + s).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById('subtab-' + s);
+        if (s === sub) {
+          btn.classList.add('border-emerald-700', 'text-emerald-800', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-slate-500');
+        } else {
+          btn.classList.remove('border-emerald-700', 'text-emerald-800', 'font-semibold');
+          btn.classList.add('border-transparent', 'text-slate-500');
+        }
+      });
+    }
+
+    function toggleIngestionDrawer() {
+      drawerVisible = !drawerVisible;
+      document.getElementById('ingestionBody').classList.toggle('hidden', !drawerVisible);
+      document.getElementById('btnToggleDrawer').textContent = drawerVisible ? 'Hide Upload Box' : 'Show Upload Box';
+    }
+
+    // =========================================================================
+    // BLANK TEMPLATES FOR ALL DESIGNS (NO FAKE DATA)
+    // =========================================================================
+    function downloadBlankTemplate() {
+      const type = document.getElementById('templateDesignSelect').value;
+      const templates = {
+        RCBD: 'Genotype,Rep,Plant_Height_cm,Days_to_50_Flowering,Yield_kg_ha\nG01,1,,,\nG02,1,,,\nG01,2,,,\nG02,2,,,\n',
+        CRD: 'Genotype,Rep,Plant_Height_cm,Yield_kg_ha\nG01,1,,\nG01,2,,\nG02,1,,\nG02,2,,\n',
+        ALPHA: 'Genotype,Rep,Block,Plant_Height_cm,Yield_kg_ha\nG01,1,1,,\nG02,1,1,,\nG03,1,2,,\nG04,1,2,,\n',
+        AUGMENTED: 'Genotype,Block,Check_Status,Plant_Height_cm,Yield_kg_ha\nCheck_1,1,Check,,\nTest_01,1,Test,,\nCheck_1,2,Check,,\nTest_02,2,Test,,\n',
+        LSD: 'Row,Column,Genotype,Yield_kg_ha\n1,1,G01,\n1,2,G02,\n2,1,G02,\n2,2,G01,\n',
+        SPLIT: 'Rep,Main_Plot_Factor,Genotype,Yield_kg_ha\n1,Irrigated,G01,\n1,Irrigated,G02,\n1,Rainfed,G01,\n1,Rainfed,G02,\n',
+        LXT: 'Rep,Role,Line,Tester,Cross_Name,Yield_kg_ha\n1,Parent,L1,,L1,\n1,Parent,,T1,T1,\n1,Cross,L1,T1,L1xT1,\n1,Check,,,Check_1,\n',
+        DIALLEL: 'Rep,Role,Parent1,Parent2,Cross_Name,Yield_kg_ha\n1,Parent,P1,P1,P1,\n1,Parent,P2,P2,P2,\n1,Cross,P1,P2,P1xP2,\n',
+        MET: 'Location,Genotype,Rep,Plant_Height_cm,Yield_kg_ha\nBapatla,G01,1,,\nBapatla,G02,1,,\nGuntur,G01,1,,\nGuntur,G02,1,,\n'
+      };
+      triggerDownload(templates[type] || templates.RCBD, `BreedBook_${type}_Blank_Template.csv`, 'text/csv');
+    }
+
+    // =========================================================================
+    // CSV / EXCEL PARSING
+    // =========================================================================
+    const dropZone = document.getElementById('dropZone');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('border-emerald-600', 'bg-emerald-50/40'); });
+    dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('border-emerald-600', 'bg-emerald-50/40'); });
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('border-emerald-600', 'bg-emerald-50/40');
+      if (e.dataTransfer.files.length) readUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFileUpload(e) {
+      if (e.target.files.length) readUploadedFile(e.target.files[0]);
+    }
+
+    function readUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('pasteArea').value = ev.target.result;
+        ingestDelimitedText(ev.target.result);
+      };
+      reader.readAsText(file);
+    }
+
+    function parsePastedText() {
+      const txt = document.getElementById('pasteArea').value;
+      if (!txt.trim()) {
+        alert('Please upload a CSV file or paste rows from Excel first.');
+        return;
+      }
+      ingestDelimitedText(txt);
+    }
+
+    function ingestDelimitedText(text) {
+      const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim() !== '');
+      if (lines.length < 3) {
+        alert('Dataset must include a header row and at least 2 observation rows.');
+        return;
+      }
+      const sep = lines[0].includes('\t') ? '\t' : ',';
+      headers = splitCSVLine(lines[0], sep).map(h => h.trim());
+      rawRows = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const vals = splitCSVLine(lines[i], sep);
+        if (vals.length < 2) continue;
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = (vals[idx] !== undefined) ? vals[idx].trim() : ''; });
+        rawRows.push(obj);
+      }
+
+      if (rawRows.length < 2) {
+        alert('Could not parse valid rows. Verify headers and delimiter.');
+        return;
+      }
+
+      detectColumnsAndPopulateSelectors();
+      document.getElementById('parseStatus').textContent = `${rawRows.length} rows × ${headers.length} cols loaded`;
+      document.getElementById('parseStatus').classList.replace('text-slate-400', 'text-emerald-700');
+      document.getElementById('mappingBar').classList.remove('hidden');
+      document.getElementById('emptyStatePanel').classList.add('hidden');
+      document.getElementById('resultsContainer').classList.remove('hidden');
+      document.getElementById('btnClearData').classList.remove('hidden');
+      document.getElementById('btnToggleDrawer').classList.remove('hidden');
+
+      runAllAnalyses();
+    }
+
+    function splitCSVLine(line, sep) {
+      if (sep === '\t') return line.split('\t');
+      const res = [];
+      let cur = '', inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') inQuotes = !inQuotes;
+        else if (ch === ',' && !inQuotes) { res.push(cur); cur = ''; }
+        else cur += ch;
+      }
+      res.push(cur);
+      return res;
+    }
+
+    function clearDataset() {
+      rawRows = []; headers = []; numericCols = []; lastAnalysisResult = null;
+      document.getElementById('pasteArea').value = '';
+      document.getElementById('csvFileInput').value = '';
+      document.getElementById('parseStatus').textContent = 'Awaiting user dataset';
+      document.getElementById('parseStatus').classList.replace('text-emerald-700', 'text-slate-400');
+      document.getElementById('mappingBar').classList.add('hidden');
+      document.getElementById('resultsContainer').classList.add('hidden');
+      document.getElementById('emptyStatePanel').classList.remove('hidden');
+      document.getElementById('mlWorkspace').classList.add('hidden');
+      document.getElementById('mlEmptyNotice').classList.remove('hidden');
+      document.getElementById('hybridControlsAndResults').classList.add('hidden');
+      document.getElementById('hybridEmptyMsg').classList.remove('hidden');
+      document.getElementById('btnClearData').classList.add('hidden');
+      document.getElementById('btnToggleDrawer').classList.add('hidden');
+      drawerVisible = true;
+      document.getElementById('ingestionBody').classList.remove('hidden');
+    }
+
+    function detectColumnsAndPopulateSelectors() {
+      numericCols = headers.filter(h => {
+        let validNums = 0;
+        for (const r of rawRows) {
+          const v = r[h];
+          if (v !== '' && v.toUpperCase() !== 'NA' && v !== '.' && !isNaN(Number(v))) validNums++;
+        }
+        return validNums >= Math.max(2, rawRows.length * 0.4);
+      });
+
+      const genoGuess = headers.find(h => /geno|cross|entry|line|var|trt|treatment|cultivar|accession/i.test(h)) || headers[0];
+      const repGuess = headers.find(h => /rep|block|blk|row/i.test(h) && h !== genoGuess) || headers[1] || headers[0];
+      const subGuess = headers.find(h => /sub|iblock|check|status|col|main/i.test(h) && h !== genoGuess && h !== repGuess) || '';
+      const envGuess = headers.find(h => /env|loc|location|site|season|year/i.test(h) && h !== genoGuess && h !== repGuess) || '';
+
+      const traitCandidates = numericCols.filter(c => c !== genoGuess && c !== repGuess && c !== envGuess && !/^plot/i.test(c));
+      const primaryTraitGuess = traitCandidates[traitCandidates.length - 1] || numericCols[0] || headers[headers.length - 1];
+
+      fillSelect('mapGenotype', headers, genoGuess);
+      fillSelect('mapRep', headers, repGuess);
+      fillSelect('mapSubBlock', ['(None)', ...headers], subGuess || '(None)');
+      fillSelect('mapEnv', ['(None)', ...headers], envGuess || '(None)');
+      fillSelect('mapPrimaryTrait', traitCandidates.length ? traitCandidates : headers, primaryTraitGuess);
+
+      // Hybrid selectors
+      const lineGuess = headers.find(h => /^line|female|parent1/i.test(h)) || genoGuess;
+      const testerGuess = headers.find(h => /^tester|male|parent2/i.test(h)) || headers[1] || genoGuess;
+      const roleGuess = headers.find(h => /role|type|status/i.test(h)) || '(None)';
+      fillSelect('hybLineCol', ['(None)', ...headers], lineGuess);
+      fillSelect('hybTesterCol', ['(None)', ...headers], testerGuess);
+      fillSelect('hybRoleCol', ['(None)', ...headers], roleGuess);
+      fillSelect('hybTraitCol', traitCandidates.length ? traitCandidates : headers, primaryTraitGuess);
+
+      if (/check|status/i.test(subGuess)) document.getElementById('mapDesign').value = 'AUGMENTED';
+      else if (/main/i.test(subGuess)) document.getElementById('mapDesign').value = 'SPLIT';
+      else if (/col/i.test(subGuess) && /row/i.test(repGuess)) document.getElementById('mapDesign').value = 'LSD';
+      else if (/sub|iblock/i.test(subGuess)) document.getElementById('mapDesign').value = 'ALPHA';
+    }
+
+    function fillSelect(id, options, selected) {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      sel.innerHTML = options.map(o => `<option value="${escapeHtml(o)}" ${o === selected ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('');
+    }
+
+    // =========================================================================
+    // PROBABILITY & STATISTICAL DISTRIBUTIONS
+    // =========================================================================
+    function getNumericValue(val) {
+      if (val === undefined || val === null) return NaN;
+      const s = String(val).trim();
+      if (s === '' || s.toUpperCase() === 'NA' || s === '.') return NaN;
+      return Number(s);
+    }
+
+    function logGamma(z) {
+      const c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+        -1.231739572450155, 0.001208650973866179, -0.000005395239384953];
+      let x = z, y = z, tmp = x + 5.5;
+      tmp -= (x + 0.5) * Math.log(tmp);
+      let ser = 1.000000000190015;
+      for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+      return -tmp + Math.log(2.5066282746310005 * ser / x);
+    }
+
+    function betacf(a, b, x) {
+      const MAXIT = 100, EPS = 3e-7, FPMIN = 1e-30;
+      let qab = a + b, qap = a + 1, qam = a - 1;
+      let c = 1, d = 1 - qab * x / qap;
+      if (Math.abs(d) < FPMIN) d = FPMIN;
+      d = 1 / d;
+      let h = d;
+      for (let m = 1; m <= MAXIT; m++) {
+        let m2 = 2 * m;
+        let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+        d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d; h *= d * c;
+        aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+        d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+        c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+        d = 1 / d;
+        let del = d * c;
+        h *= del;
+        if (Math.abs(del - 1.0) < EPS) break;
+      }
+      return h;
+    }
+
+    function betai(a, b, x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      const bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+      if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+      return 1 - bt * betacf(b, a, 1 - x) / b;
+    }
+
+    function fTestPValue(F, df1, df2) {
+      if (!isFinite(F) || F <= 0 || df1 <= 0 || df2 <= 0) return 1;
+      return betai(df2 / 2, df1 / 2, df2 / (df2 + df1 * F));
+    }
+
+    function tCrit05(df) {
+      if (df <= 1) return 12.706;
+      const table = {2:4.303,3:3.182,4:2.776,5:2.571,6:2.447,7:2.365,8:2.306,9:2.262,10:2.228,12:2.179,15:2.131,20:2.086,24:2.064,30:2.042,40:2.021,60:2.000,120:1.980};
+      return table[df] || (1.96 + 2.37 / df + 2.8 / (df * df));
+    }
+
+    function tCrit01(df) {
+      if (df <= 1) return 63.657;
+      const table = {2:9.925,3:5.841,4:4.604,5:4.032,6:3.707,7:3.499,8:3.355,9:3.250,10:3.169,12:3.055,15:2.947,20:2.845,24:2.797,30:2.750,40:2.704,60:2.660,120:2.617};
+      return table[df] || (2.576 + 3.8 / df + 6.5 / (df * df));
+    }
+
+    // =========================================================================
+    // MULTI-DESIGN ANOVA & QUANTITATIVE GENETICS ENGINE
+    // (CRD, RCBD, ALPHA LATTICE, AUGMENTED, LATIN SQUARE, SPLIT-PLOT)
+    // =========================================================================
+    let analysisErrorMessage = '';
+    function analyzeSingleTrait(traitCol) {
+      analysisErrorMessage = '';
+      const design = document.getElementById('mapDesign').value;
+      const genoCol = document.getElementById('mapGenotype').value;
+      const repCol = document.getElementById('mapRep').value;
+      const subCol = document.getElementById('mapSubBlock').value;
+      const envCol = document.getElementById('mapEnv').value;
+
+      const obs = [];
+      for (const r of rawRows) {
+        const y = getNumericValue(r[traitCol]);
+        const g = r[genoCol];
+        const rep = r[repCol];
+        const env = (envCol && envCol !== '(None)') ? String(r[envCol] || 'Env1') : 'Env1';
+        if (!isNaN(y) && g !== '') {
+          obs.push({
+            g: String(g),
+            rep: rep !== '' ? `${env}__${rep}` : env,
+            rawRep: String(rep || '1'),
+            sub: (subCol && subCol !== '(None)') ? String(r[subCol] || '') : '',
+            y
+          });
+        }
+      }
+
+      if (obs.length < 4) { analysisErrorMessage = 'At least four numeric observations with genotype labels are required.'; return null; }
+      // Pooling environments into a single ordinary ANOVA treats environments as replications
+      // and ignores G×E. Require users to analyze METs in the dedicated G×E panel.
+      if (envCol && envCol !== '(None)') {
+        const usedEnvs = new Set(rawRows.filter(r => !isNaN(getNumericValue(r[traitCol])) && String(r[genoCol] || '').trim()).map(r => String(r[envCol] || '').trim()).filter(Boolean));
+        if (usedEnvs.size > 1) { analysisErrorMessage = 'Multiple environments detected. A pooled single-environment ANOVA is not valid for this MET. Use the G×E & AMMI Stability panel; a replicated mixed-model MET analysis is not yet available.'; return null; }
+      }
+      if (design === 'AUGMENTED') return analyzeAugmentedTrait(obs, traitCol);
+      if (design === 'SPLIT') return analyzeSplitPlotTrait(obs, traitCol);
+      if (design === 'ALPHA') { analysisErrorMessage = 'Alpha-lattice ANOVA requires block-adjusted treatment analysis. This browser build does not yet implement that model; do not interpret the generic ANOVA as an alpha-lattice analysis.'; return null; }
+      // The current fixed-effects sums-of-squares implementation is valid only for complete balanced layouts.
+      const gRepCounts = {};
+      obs.forEach(o => { const k = `${o.g}|||${o.rep}`; gRepCounts[k] = (gRepCounts[k] || 0) + 1; });
+      const genoLevels = [...new Set(obs.map(o => o.g))], repLevels = [...new Set(obs.map(o => o.rep))];
+      const expected = design === 'CRD' ? null : genoLevels.length * repLevels.length;
+      const balancedPerGenotype = genoLevels.every(g => {
+        const counts = repLevels.map(r => obs.filter(o => o.g === g && o.rep === r).length);
+        return counts.every(c => c === counts[0]) && counts[0] > 0;
+      });
+      if (!balancedPerGenotype || (design !== 'CRD' && obs.length !== expected)) {
+        analysisErrorMessage = 'Incomplete or unbalanced genotype × replication data detected. The current ordinary ANOVA is not a valid adjusted analysis for this layout. Use a mixed-model workflow (not yet included) or repair the fieldbook.';
+        return null;
+      }
+      return analyzeStandardDesigns(obs, traitCol, design);
+    }
+
+    function analyzeStandardDesigns(obs, traitCol, design) {
+      const N = obs.length;
+      const grandMean = obs.reduce((s, o) => s + o.y, 0) / N;
+      const ssTotal = obs.reduce((s, o) => s + Math.pow(o.y - grandMean, 2), 0);
+
+      const byGeno = {}, byRep = {}, byCol = {}, byRepSub = {};
+      obs.forEach(o => {
+        if (!byGeno[o.g]) byGeno[o.g] = [];
+        byGeno[o.g].push(o.y);
+
+        if (!byRep[o.rep]) byRep[o.rep] = [];
+        byRep[o.rep].push(o.y);
+
+        if (design === 'LSD' && o.sub !== '') {
+          if (!byCol[o.sub]) byCol[o.sub] = [];
+          byCol[o.sub].push(o.y);
+        }
+        if (design === 'ALPHA' && o.sub !== '') {
+          const k = `${o.rep}__${o.sub}`;
+          if (!byRepSub[k]) byRepSub[k] = [];
+          byRepSub[k].push(o.y);
+        }
+      });
+
+      const genos = Object.keys(byGeno);
+      const reps = Object.keys(byRep);
+      const cols = Object.keys(byCol);
+      const gCount = genos.length;
+      const rCount = reps.length;
+
+      let ssGeno = 0;
+      genos.forEach(g => {
+        const m = byGeno[g].reduce((a, b) => a + b, 0) / byGeno[g].length;
+        ssGeno += byGeno[g].length * Math.pow(m - grandMean, 2);
+      });
+
+      let ssRep = 0, dfRep = 0;
+      if (design !== 'CRD') {
+        reps.forEach(r => {
+          const m = byRep[r].reduce((a, b) => a + b, 0) / byRep[r].length;
+          ssRep += byRep[r].length * Math.pow(m - grandMean, 2);
+        });
+        dfRep = Math.max(1, rCount - 1);
+      }
+
+      let ssCol = 0, dfCol = 0;
+      if (design === 'LSD' && cols.length > 1) {
+        cols.forEach(c => {
+          const m = byCol[c].reduce((a, b) => a + b, 0) / byCol[c].length;
+          ssCol += byCol[c].length * Math.pow(m - grandMean, 2);
+        });
+        dfCol = Math.max(1, cols.length - 1);
+      }
+
+      let ssSubBlock = 0, dfSubBlock = 0;
+      const subKeys = Object.keys(byRepSub);
+      if (design === 'ALPHA' && subKeys.length > rCount) {
+        subKeys.forEach(k => {
+          const repName = k.split('__')[0];
+          const repMean = byRep[repName].reduce((a, b) => a + b, 0) / byRep[repName].length;
+          const subMean = byRepSub[k].reduce((a, b) => a + b, 0) / byRepSub[k].length;
+          ssSubBlock += byRepSub[k].length * Math.pow(subMean - repMean, 2);
+        });
+        dfSubBlock = Math.max(0, subKeys.length - rCount);
+      }
+
+      const dfGeno = Math.max(1, gCount - 1);
+      const dfErr = Math.max(1, N - 1 - dfRep - dfCol - dfGeno - dfSubBlock);
+      const ssErr = Math.max(1e-9, ssTotal - ssRep - ssCol - ssGeno - ssSubBlock);
+
+      const msGeno = ssGeno / dfGeno;
+      const msErr = ssErr / dfErr;
+      const fGeno = msGeno / msErr;
+      const pGeno = fTestPValue(fGeno, dfGeno, dfErr);
+
+      const rHarmonic = N / gCount;
+      const sigma2E = msErr;
+      const sigma2G = Math.max(0, (msGeno - msErr) / rHarmonic);
+      const sigma2P = sigma2G + (sigma2E / rHarmonic);
+      const sigma2PPlot = sigma2G + sigma2E;
+
+      const h2Broad = sigma2P > 0 ? (sigma2G / sigma2P) * 100 : 0;
+      const h2Plot = sigma2PPlot > 0 ? (sigma2G / sigma2PPlot) * 100 : 0;
+      const gcv = grandMean !== 0 ? (Math.sqrt(sigma2G) / Math.abs(grandMean)) * 100 : 0;
+      const pcv = grandMean !== 0 ? (Math.sqrt(sigma2PPlot) / Math.abs(grandMean)) * 100 : 0;
+      const cv = grandMean !== 0 ? (Math.sqrt(sigma2E) / Math.abs(grandMean)) * 100 : 0;
+      const ga = 2.06 * Math.sqrt(sigma2PPlot) * (h2Plot / 100);
+      const gam = grandMean !== 0 ? (ga / Math.abs(grandMean)) * 100 : 0;
+      const sem = Math.sqrt(msErr / rHarmonic);
+      const sed = Math.sqrt((2 * msErr) / rHarmonic);
+      const cd05 = sed * tCrit05(dfErr);
+      const cd01 = sed * tCrit01(dfErr);
+
+      const h2Ratio = h2Broad / 100;
+      const genotypeRows = genos.map(g => {
+        const vals = byGeno[g];
+        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+        return {
+          genotype: g,
+          type: 'Replicated Entry',
+          n: vals.length,
+          adjMean: mean,
+          blup: grandMean + h2Ratio * (mean - grandMean),
+          pctOver: grandMean !== 0 ? ((mean - grandMean) / Math.abs(grandMean)) * 100 : 0
+        };
+      }).sort((a, b) => b.adjMean - a.adjMean);
+
+      const rows = [];
+      if (design !== 'CRD') {
+        const msRep = ssRep / dfRep;
+        rows.push({ source: design === 'LSD' ? 'Rows' : 'Replications', df: dfRep, ss: ssRep, ms: msRep, f: msRep / msErr, p: fTestPValue(msRep / msErr, dfRep, dfErr) });
+      }
+      if (design === 'LSD' && dfCol > 0) {
+        const msCol = ssCol / dfCol;
+        rows.push({ source: 'Columns', df: dfCol, ss: ssCol, ms: msCol, f: msCol / msErr, p: fTestPValue(msCol / msErr, dfCol, dfErr) });
+      }
+      if (dfSubBlock > 0) {
+        const msSub = ssSubBlock / dfSubBlock;
+        rows.push({ source: 'Blocks within Reps (Alpha)', df: dfSubBlock, ss: ssSubBlock, ms: msSub, f: msSub / msErr, p: fTestPValue(msSub / msErr, dfSubBlock, dfErr) });
+      }
+      rows.push({ source: 'Genotypes / Treatments', df: dfGeno, ss: ssGeno, ms: msGeno, f: fGeno, p: pGeno });
+      rows.push({ source: 'Residual Error', df: dfErr, ss: ssErr, ms: msErr, f: null, p: null });
+      rows.push({ source: 'Total', df: N - 1, ss: ssTotal, ms: null, f: null, p: null });
+
+      return {
+        traitCol, design, N, gCount, rCount, grandMean,
+        minVal: Math.min(...obs.map(o => o.y)),
+        maxVal: Math.max(...obs.map(o => o.y)),
+        anovaRows: rows, fGeno, pGeno, sigma2G, sigma2P: sigma2PPlot, sigma2E,
+        h2Broad, h2Plot, gcv, pcv, ga, gam, cv, sem, cd05, cd01, genotypeRows
+      };
+    }
+
+    function analyzeSplitPlotTrait(obs, traitCol) {
+      // Main-Plot = sub, Sub-Plot (Genotype) = g, Rep = rep
+      const N = obs.length;
+      const grandMean = obs.reduce((s, o) => s + o.y, 0) / N;
+      const ssTotal = obs.reduce((s, o) => s + Math.pow(o.y - grandMean, 2), 0);
+
+      const reps = [...new Set(obs.map(o => o.rep))];
+      const mains = [...new Set(obs.map(o => o.sub || 'Main1'))];
+      const genos = [...new Set(obs.map(o => o.g))];
+
+      const rCount = reps.length, mCount = mains.length, gCount = genos.length;
+      const meanOf = fn => {
+        const sub = obs.filter(fn);
+        return sub.length ? sub.reduce((s, o) => s + o.y, 0) / sub.length : grandMean;
+      };
+
+      let ssRep = 0;
+      reps.forEach(r => { const s = obs.filter(o => o.rep === r); ssRep += s.length * Math.pow(meanOf(o => o.rep === r) - grandMean, 2); });
+
+      let ssMain = 0;
+      mains.forEach(m => { const s = obs.filter(o => (o.sub || 'Main1') === m); ssMain += s.length * Math.pow(meanOf(o => (o.sub || 'Main1') === m) - grandMean, 2); });
+
+      // Main-plot whole units (Rep x Main)
+      let ssWholeUnits = 0;
+      reps.forEach(r => mains.forEach(m => {
+        const s = obs.filter(o => o.rep === r && (o.sub || 'Main1') === m);
+        if (s.length) ssWholeUnits += s.length * Math.pow(meanOf(o => o.rep === r && (o.sub || 'Main1') === m) - grandMean, 2);
+      }));
+      const ssErrA = Math.max(1e-9, ssWholeUnits - ssRep - ssMain);
+
+      let ssGeno = 0;
+      genos.forEach(g => { const s = obs.filter(o => o.g === g); ssGeno += s.length * Math.pow(meanOf(o => o.g === g) - grandMean, 2); });
+
+      let ssMxG = 0;
+      mains.forEach(m => genos.forEach(g => {
+        const s = obs.filter(o => (o.sub || 'Main1') === m && o.g === g);
+        if (s.length) {
+          const cellM = meanOf(o => (o.sub || 'Main1') === m && o.g === g);
+          const mM = meanOf(o => (o.sub || 'Main1') === m);
+          const gM = meanOf(o => o.g === g);
+          ssMxG += s.length * Math.pow(cellM - mM - gM + grandMean, 2);
+        }
+      }));
+
+      const dfRep = Math.max(1, rCount - 1);
+      const dfMain = Math.max(1, mCount - 1);
+      const dfErrA = Math.max(1, dfRep * dfMain);
+      const dfGeno = Math.max(1, gCount - 1);
+      const dfMxG = Math.max(1, dfMain * dfGeno);
+      const dfErrB = Math.max(1, N - 1 - dfRep - dfMain - dfErrA - dfGeno - dfMxG);
+      const ssErrB = Math.max(1e-9, ssTotal - ssWholeUnits - ssGeno - ssMxG);
+
+      const msRep = ssRep / dfRep, msMain = ssMain / dfMain, msErrA = ssErrA / dfErrA;
+      const msGeno = ssGeno / dfGeno, msMxG = ssMxG / dfMxG, msErrB = ssErrB / dfErrB;
+      const fMain = msMain / msErrA, fGeno = msGeno / msErrB, fMxG = msMxG / msErrB;
+      const pGeno = fTestPValue(fGeno, dfGeno, dfErrB);
+
+      const rHarmonic = N / gCount;
+      const sigma2E = msErrB;
+      const sigma2G = Math.max(0, (msGeno - msErrB) / rHarmonic);
+      const sigma2P = sigma2G + (sigma2E / rHarmonic);
+      const sigma2PPlot = sigma2G + sigma2E;
+      const h2Broad = sigma2P > 0 ? (sigma2G / sigma2P) * 100 : 0;
+      const h2Plot = sigma2PPlot > 0 ? (sigma2G / sigma2PPlot) * 100 : 0;
+      const gcv = grandMean !== 0 ? (Math.sqrt(sigma2G) / Math.abs(grandMean)) * 100 : 0;
+      const pcv = grandMean !== 0 ? (Math.sqrt(sigma2PPlot) / Math.abs(grandMean)) * 100 : 0;
+      const cv = grandMean !== 0 ? (Math.sqrt(sigma2E) / Math.abs(grandMean)) * 100 : 0;
+      const ga = 2.06 * Math.sqrt(sigma2PPlot) * (h2Plot / 100);
+      const gam = grandMean !== 0 ? (ga / Math.abs(grandMean)) * 100 : 0;
+      const sem = Math.sqrt(msErrB / rHarmonic);
+      const cd05 = Math.sqrt((2 * msErrB) / rHarmonic) * tCrit05(dfErrB);
+      const cd01 = Math.sqrt((2 * msErrB) / rHarmonic) * tCrit01(dfErrB);
+
+      const h2Ratio = h2Broad / 100;
+      const genotypeRows = genos.map(g => {
+        const vals = obs.filter(o => o.g === g).map(o => o.y);
+        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+        return {
+          genotype: g, type: 'Sub-Plot Genotype', n: vals.length, adjMean: mean,
+          blup: grandMean + h2Ratio * (mean - grandMean),
+          pctOver: grandMean !== 0 ? ((mean - grandMean) / Math.abs(grandMean)) * 100 : 0
+        };
+      }).sort((a, b) => b.adjMean - a.adjMean);
+
+      const rows = [
+        { source: 'Replications', df: dfRep, ss: ssRep, ms: msRep, f: msRep / msErrA, p: fTestPValue(msRep / msErrA, dfRep, dfErrA) },
+        { source: 'Main-Plot Factor (A)', df: dfMain, ss: ssMain, ms: msMain, f: fMain, p: fTestPValue(fMain, dfMain, dfErrA) },
+        { source: 'Error (a) [Main Plot]', df: dfErrA, ss: ssErrA, ms: msErrA, f: null, p: null },
+        { source: 'Genotypes / Sub-Plot (B)', df: dfGeno, ss: ssGeno, ms: msGeno, f: fGeno, p: pGeno },
+        { source: 'Interaction (A × B)', df: dfMxG, ss: ssMxG, ms: msMxG, f: fMxG, p: fTestPValue(fMxG, dfMxG, dfErrB) },
+        { source: 'Error (b) [Sub-Plot]', df: dfErrB, ss: ssErrB, ms: msErrB, f: null, p: null },
+        { source: 'Total', df: N - 1, ss: ssTotal, ms: null, f: null, p: null }
+      ];
+
+      return {
+        traitCol, design: 'SPLIT-PLOT', N, gCount, rCount, grandMean,
+        minVal: Math.min(...obs.map(o => o.y)), maxVal: Math.max(...obs.map(o => o.y)),
+        anovaRows: rows, fGeno, pGeno, sigma2G, sigma2P: sigma2PPlot, sigma2E,
+        h2Broad, h2Plot, gcv, pcv, ga, gam, cv, sem, cd05, cd01, genotypeRows
+      };
+    }
+
+    function analyzeAugmentedTrait(obs, traitCol) {
+      const counts = {}, explicitCheck = {};
+      obs.forEach(o => {
+        counts[o.g] = (counts[o.g] || 0) + 1;
+        if (/check|chk|std/i.test(o.sub)) explicitCheck[o.g] = true;
+      });
+      const isCheck = g => explicitCheck[g] || counts[g] > 1;
+      const checkObs = obs.filter(o => isCheck(o.g));
+      const testObs = obs.filter(o => !isCheck(o.g));
+      if (checkObs.length < 4 || testObs.length < 2) return analyzeStandardDesigns(obs, traitCol, 'RCBD');
+
+      const blocks = [...new Set(obs.map(o => o.rep))];
+      const checks = [...new Set(checkObs.map(o => o.g))];
+      const bCount = blocks.length, cCount = checks.length;
+      const checkGrandMean = checkObs.reduce((s, o) => s + o.y, 0) / checkObs.length;
+
+      const blockCheckMeans = {}, checkMeans = {};
+      blocks.forEach(b => {
+        const bVals = checkObs.filter(o => o.rep === b).map(o => o.y);
+        blockCheckMeans[b] = bVals.length ? bVals.reduce((a, v) => a + v, 0) / bVals.length : checkGrandMean;
+      });
+      checks.forEach(c => {
+        const cVals = checkObs.filter(o => o.g === c).map(o => o.y);
+        checkMeans[c] = cVals.reduce((a, v) => a + v, 0) / cVals.length;
+      });
+
+      let ssBlock = 0, ssChecks = 0;
+      blocks.forEach(b => { ssBlock += checkObs.filter(o => o.rep === b).length * Math.pow(blockCheckMeans[b] - checkGrandMean, 2); });
+      checks.forEach(c => { ssChecks += checkObs.filter(o => o.g === c).length * Math.pow(checkMeans[c] - checkGrandMean, 2); });
+
+      const ssCheckTotal = checkObs.reduce((s, o) => s + Math.pow(o.y - checkGrandMean, 2), 0);
+      const dfBlock = Math.max(1, bCount - 1), dfChecks = Math.max(1, cCount - 1);
+      const dfErr = Math.max(1, checkObs.length - 1 - dfBlock - dfChecks);
+      const ssErr = Math.max(1e-9, ssCheckTotal - ssBlock - ssChecks);
+      const msErr = ssErr / dfErr;
+
+      const adjustedTests = testObs.map(o => ({ ...o, adjY: o.y - (blockCheckMeans[o.rep] - checkGrandMean) }));
+      const allAdjusted = [
+        ...checks.map(c => ({ genotype: c, type: 'Check', n: checkObs.filter(o => o.g === c).length, adjMean: checkMeans[c] })),
+        ...adjustedTests.map(t => ({ genotype: t.g, type: 'Test Entry', n: 1, adjMean: t.adjY }))
+      ];
+
+      const grandMean = allAdjusted.reduce((s, x) => s + x.adjMean, 0) / allAdjusted.length;
+      const gCount = allAdjusted.length, dfGeno = Math.max(1, gCount - 1);
+      const ssGenoAdj = allAdjusted.reduce((s, x) => s + Math.pow(x.adjMean - grandMean, 2), 0);
+      const msGenoAdj = ssGenoAdj / dfGeno, fGeno = msGenoAdj / msErr, pGeno = fTestPValue(fGeno, dfGeno, dfErr);
+
+      const sigma2E = msErr, sigma2G = Math.max(0, msGenoAdj - msErr), sigma2P = sigma2G + sigma2E;
+      const h2Broad = sigma2P > 0 ? (sigma2G / sigma2P) * 100 : 0;
+      const gcv = grandMean !== 0 ? (Math.sqrt(sigma2G) / Math.abs(grandMean)) * 100 : 0;
+      const pcv = grandMean !== 0 ? (Math.sqrt(sigma2P) / Math.abs(grandMean)) * 100 : 0;
+      const cv = grandMean !== 0 ? (Math.sqrt(sigma2E) / Math.abs(grandMean)) * 100 : 0;
+      const ga = 2.06 * Math.sqrt(sigma2P) * (h2Broad / 100);
+      const gam = grandMean !== 0 ? (ga / Math.abs(grandMean)) * 100 : 0;
+      const sem = Math.sqrt(msErr);
+      const sedTestVsCheck = Math.sqrt(msErr * (1 + 1 / bCount + 1 / cCount + 1 / (bCount * cCount)));
+      const cd05 = sedTestVsCheck * tCrit05(dfErr), cd01 = sedTestVsCheck * tCrit01(dfErr);
+
+      const h2Ratio = h2Broad / 100;
+      const genotypeRows = allAdjusted.map(x => ({
+        ...x, blup: grandMean + h2Ratio * (x.adjMean - grandMean),
+        pctOver: grandMean !== 0 ? ((x.adjMean - grandMean) / Math.abs(grandMean)) * 100 : 0
+      })).sort((a, b) => b.adjMean - a.adjMean);
+
+      const rows = [
+        { source: 'Blocks (from Checks)', df: dfBlock, ss: ssBlock, ms: ssBlock / dfBlock, f: (ssBlock / dfBlock) / msErr, p: fTestPValue((ssBlock / dfBlock) / msErr, dfBlock, dfErr) },
+        { source: 'Entries (Adjusted)', df: dfGeno, ss: ssGenoAdj, ms: msGenoAdj, f: fGeno, p: pGeno },
+        { source: 'Check Varieties', df: dfChecks, ss: ssChecks, ms: ssChecks / dfChecks, f: (ssChecks / dfChecks) / msErr, p: fTestPValue((ssChecks / dfChecks) / msErr, dfChecks, dfErr) },
+        { source: 'Error (Check × Block)', df: dfErr, ss: ssErr, ms: msErr, f: null, p: null }
+      ];
+
+      return {
+        traitCol, design: 'AUGMENTED', N: obs.length, gCount, rCount: bCount, grandMean,
+        minVal: Math.min(...allAdjusted.map(o => o.adjMean)), maxVal: Math.max(...allAdjusted.map(o => o.adjMean)),
+        anovaRows: rows, fGeno, pGeno, sigma2G, sigma2P, sigma2E,
+        h2Broad, h2Plot: h2Broad, gcv, pcv, ga, gam, cv, sem, cd05, cd01, genotypeRows
+      };
+    }
+
+    // =========================================================================
+    // MAIN ORCHESTRATOR
+    // =========================================================================
+    function runAllAnalyses() {
+      if (!rawRows.length) return;
+      const primaryTrait = document.getElementById('mapPrimaryTrait').value;
+      const res = analyzeSingleTrait(primaryTrait);
+      if (!res) {
+        alert(analysisErrorMessage || `Not enough numeric observations in "${primaryTrait}" to compute ANOVA.`);
+        return;
+      }
+      lastAnalysisResult = res;
+
+      const sigLabel = res.pGeno < 0.01 ? 'p < 0.01 (**)' : res.pGeno < 0.05 ? 'p < 0.05 (*)' : 'NS';
+      const kpis = [
+        { label: 'Grand Mean', value: fmt(res.grandMean, 2), sub: `${res.gCount} genotypes • ${res.rCount} blocks` },
+        { label: 'Genotype F-Stat', value: fmt(res.fGeno, 2), sub: sigLabel, accent: res.pGeno < 0.05 ? 'text-emerald-700' : 'text-slate-600' },
+        { label: 'Heritability (H²)', value: fmt(res.h2Broad, 1) + '%', sub: res.h2Broad >= 60 ? 'High (>60%)' : res.h2Broad >= 30 ? 'Moderate (30–60%)' : 'Low (<30%)', accent: 'text-emerald-700' },
+        { label: 'GCV / PCV', value: `${fmt(res.gcv, 1)}% / ${fmt(res.pcv, 1)}%`, sub: `Env diff: ${fmt(Math.abs(res.pcv - res.gcv), 2)}%` },
+        { label: 'Genetic Adv. (GAM)', value: fmt(res.gam, 1) + '%', sub: `GA = ${fmt(res.ga, 2)} units` },
+        { label: 'Error CV% / CD 5%', value: `${fmt(res.cv, 1)}% / ${fmt(res.cd05, 2)}`, sub: `SEm = ±${fmt(res.sem, 2)}` }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-xs">
+          <div class="text-[11px] font-medium text-slate-500">${k.label}</div>
+          <div class="text-lg font-bold font-mono-num mt-1 ${k.accent || 'text-slate-900'}">${k.value}</div>
+          <div class="text-[11px] font-mono-num text-slate-400 mt-0.5">${k.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('anovaTitle').textContent = `${res.design} Analysis of Variance (ANOVA)`;
+      document.getElementById('anovaTraitBadge').textContent = `Trait: ${res.traitCol}`;
+      document.getElementById('anovaTableBody').innerHTML = res.anovaRows.map(r => {
+        const sig = r.p === null ? '' : r.p < 0.01 ? ' **' : r.p < 0.05 ? ' *' : ' ns';
+        const isMain = /Genotypes|Entries|Main-Plot/i.test(r.source);
+        return `
+          <tr class="${isMain ? 'bg-emerald-50/40 font-semibold' : ''}">
+            <td class="py-2.5 px-4 font-sans text-slate-800">${r.source}</td>
+            <td class="py-2.5 px-3 text-right">${r.df}</td>
+            <td class="py-2.5 px-3 text-right">${fmt(r.ss, 3)}</td>
+            <td class="py-2.5 px-3 text-right">${r.ms !== null ? fmt(r.ms, 3) : '—'}</td>
+            <td class="py-2.5 px-3 text-right">${r.f !== null ? fmt(r.f, 2) + sig : '—'}</td>
+            <td class="py-2.5 px-4 text-right">${r.p !== null ? (r.p < 0.0001 ? '<0.0001' : fmt(r.p, 4)) : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('anovaFootnote').textContent = `* Significant at p < 0.05; ** Significant at p < 0.01; ns = Non-significant. N = ${res.N} valid observations.`;
+
+      const params = [
+        ['Genotypic Variance (σ²g)', fmt(res.sigma2G, 4)],
+        ['Phenotypic Variance (σ²p)', fmt(res.sigma2P, 4)],
+        ['Environmental Variance (σ²e)', fmt(res.sigma2E, 4)],
+        ['Broad-Sense Heritability (H²)', `${fmt(res.h2Broad, 2)} %`],
+        ['Genotypic Coeff. of Variation (GCV)', `${fmt(res.gcv, 2)} %`],
+        ['Phenotypic Coeff. of Variation (PCV)', `${fmt(res.pcv, 2)} %`],
+        ['Genetic Advance (GA at 5%)', fmt(res.ga, 3)],
+        ['Genetic Advance as % of Mean (GAM)', `${fmt(res.gam, 2)} %`],
+        ['Standard Error of Mean (SEm)', `± ${fmt(res.sem, 3)}`],
+        ['Critical Difference (CD at 5%)', fmt(res.cd05, 3)],
+        ['Critical Difference (CD at 1%)', fmt(res.cd01, 3)],
+        ['Coefficient of Variation (CV%)', `${fmt(res.cv, 2)} %`]
+      ];
+      document.getElementById('geneticParamsList').innerHTML = params.map(([k, v]) => `
+        <div class="px-5 py-2.5 flex items-center justify-between">
+          <span class="text-slate-600">${k}</span>
+          <span class="font-mono-num font-semibold text-slate-900">${v}</span>
+        </div>
+      `).join('');
+
+      const selPct = Math.max(1, Math.min(50, Number(document.getElementById('selectionIntensityInput').value) || 15));
+      const topCutoff = Math.max(1, Math.ceil((selPct / 100) * res.genotypeRows.length));
+      document.getElementById('genotypeTableBody').innerHTML = res.genotypeRows.map((g, idx) => {
+        const isSelected = idx < topCutoff;
+        return `
+          <tr class="${isSelected ? 'bg-emerald-50/40' : ''}">
+            <td class="py-2 px-4 text-slate-500">#${idx + 1}</td>
+            <td class="py-2 px-4 font-semibold text-slate-900">${escapeHtml(g.genotype)}</td>
+            <td class="py-2 px-3 font-sans text-slate-500">${g.type}</td>
+            <td class="py-2 px-3 text-right">${g.n}</td>
+            <td class="py-2 px-3 text-right font-semibold">${fmt(g.adjMean, 2)}</td>
+            <td class="py-2 px-3 text-right text-emerald-800">${fmt(g.blup, 2)}</td>
+            <td class="py-2 px-3 text-right ${g.pctOver >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${g.pctOver >= 0 ? '+' : ''}${fmt(g.pctOver, 1)}%</td>
+            <td class="py-2 px-4 text-right font-sans">
+              ${isSelected ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">Selected Top</span>' : '<span class="text-[11px] text-slate-400">—</span>'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      buildAllTraitPathAndML(primaryTrait);
+      buildGxEStability(primaryTrait);
+      runHybridAnalysis();
+    }
+
+    function buildAllTraitPathAndML(primaryTrait) {
+      const genoCol = document.getElementById('mapGenotype').value;
+      const repCol = document.getElementById('mapRep').value;
+      const envCol = document.getElementById('mapEnv').value;
+      const traitCols = numericCols.filter(c => c !== genoCol && c !== repCol && c !== envCol && !/^plot/i.test(c));
+
+      cachedTraitResults = [];
+      traitCols.forEach(tc => {
+        const r = analyzeSingleTrait(tc);
+        if (r) cachedTraitResults.push(r);
+      });
+
+      document.getElementById('multiTraitTableBody').innerHTML = cachedTraitResults.map(r => `
+        <tr class="${r.traitCol === primaryTrait ? 'bg-emerald-50/40 font-semibold' : ''}">
+          <td class="py-2.5 px-4 font-sans text-slate-900">${escapeHtml(r.traitCol)}</td>
+          <td class="py-2.5 px-3 text-right">${fmt(r.grandMean, 2)}</td>
+          <td class="py-2.5 px-3 text-right">${fmt(r.minVal, 1)}–${fmt(r.maxVal, 1)}</td>
+          <td class="py-2.5 px-3 text-right">${fmt(r.fGeno, 2)}${r.pGeno < 0.01 ? '**' : r.pGeno < 0.05 ? '*' : ''}</td>
+          <td class="py-2.5 px-3 text-right text-emerald-800">${fmt(r.h2Broad, 1)}%</td>
+          <td class="py-2.5 px-3 text-right">${fmt(r.gcv, 1)}%</td>
+          <td class="py-2.5 px-3 text-right">${fmt(r.pcv, 1)}%</td>
+          <td class="py-2.5 px-3 text-right">${fmt(r.gam, 1)}%</td>
+          <td class="py-2.5 px-4 text-right">${fmt(r.cv, 1)}%</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('indexWeightsList').innerHTML = cachedTraitResults.map((tr, i) => {
+        const defaultW = tr.traitCol === primaryTrait ? 1.0 : /flower|matur|lodg/i.test(tr.traitCol) ? -0.3 : 0.4;
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <label class="text-slate-700 font-medium truncate" title="${escapeHtml(tr.traitCol)}">${escapeHtml(tr.traitCol)}</label>
+            <input type="number" step="0.1" value="${defaultW}" data-trait-idx="${i}"
+              class="sel-weight-input w-20 font-mono-num border border-slate-300 rounded-lg px-2 py-1 text-right" />
+          </div>
+        `;
+      }).join('');
+      computeSelectionIndex();
+
+      if (cachedTraitResults.length < 2) {
+        document.getElementById('correlationMatrixContainer').innerHTML = '<p class="text-xs text-slate-500">Add at least 2 numeric traits to view inter-trait correlations.</p>';
+        document.getElementById('pathMatrixContainer').innerHTML = '<p class="p-4 text-xs text-slate-500">Path coefficient analysis requires at least 2 numeric traits (1 target trait + predictor traits).</p>';
+        document.getElementById('mlEmptyNotice').classList.remove('hidden');
+        document.getElementById('mlWorkspace').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('mlEmptyNotice').classList.add('hidden');
+      document.getElementById('mlWorkspace').classList.remove('hidden');
+
+      const allGenos = cachedTraitResults[0].genotypeRows.map(g => g.genotype);
+      const traitNames = cachedTraitResults.map(t => t.traitCol);
+      const matrix = allGenos.map(g => cachedTraitResults.map(tr => {
+        const found = tr.genotypeRows.find(x => x.genotype === g);
+        return found ? found.adjMean : tr.grandMean;
+      }));
+
+      const p = traitNames.length;
+      const corr = Array.from({ length: p }, () => Array(p).fill(1));
+      for (let i = 0; i < p; i++) {
+        for (let j = i + 1; j < p; j++) {
+          const r = pearsonR(matrix.map(row => row[i]), matrix.map(row => row[j]));
+          corr[i][j] = r;
+          corr[j][i] = r;
+        }
+      }
+
+      let corrHtml = '<table class="w-full text-xs font-mono-num border-collapse"><thead><tr><th class="p-2 text-left text-slate-500">Trait</th>';
+      traitNames.forEach(tn => corrHtml += `<th class="p-2 text-right text-slate-600">${escapeHtml(tn)}</th>`);
+      corrHtml += '</tr></thead><tbody class="divide-y divide-slate-100">';
+      traitNames.forEach((tn, i) => {
+        corrHtml += `<tr><td class="p-2 font-sans font-semibold text-slate-800">${escapeHtml(tn)}</td>`;
+        traitNames.forEach((_, j) => {
+          const val = corr[i][j];
+          const bg = i === j ? 'bg-slate-100 text-slate-500'
+            : val >= 0.5 ? 'bg-emerald-100 text-emerald-900 font-semibold'
+            : val <= -0.5 ? 'bg-rose-100 text-rose-900 font-semibold'
+            : 'text-slate-700';
+          corrHtml += `<td class="p-2 text-right ${bg}">${fmt(val, 2)}</td>`;
+        });
+        corrHtml += '</tr>';
+      });
+      corrHtml += '</tbody></table>';
+      document.getElementById('correlationMatrixContainer').innerHTML = corrHtml;
+
+      const targetIdx = traitNames.indexOf(primaryTrait);
+      if (targetIdx !== -1) {
+        buildPathCoefficients(corr, traitNames, targetIdx);
+        runFourModelMLStudio(matrix, allGenos, traitNames, targetIdx);
+      }
+
+      const means = Array.from({ length: p }, (_, j) => matrix.reduce((s, r) => s + r[j], 0) / matrix.length);
+      const stds = Array.from({ length: p }, (_, j) => {
+        const v = matrix.reduce((s, r) => s + Math.pow(r[j] - means[j], 2), 0) / Math.max(1, matrix.length - 1);
+        return Math.sqrt(v) || 1;
+      });
+      const Z = matrix.map(r => r.map((val, j) => (val - means[j]) / stds[j]));
+
+      renderPCA(computePCA(corr, Z), allGenos, traitNames);
+      const kClusters = Math.min(allGenos.length, Number(document.getElementById('kmeansKSelect').value) || 3);
+      renderKMeans(runKMeans(Z, kClusters), matrix, allGenos, traitNames);
+    }
+
+    // =========================================================================
+    // PATH COEFFICIENT ANALYSIS (DEWEY & LU DIRECT & INDIRECT EFFECTS)
+    // =========================================================================
+    function buildPathCoefficients(corr, traitNames, targetIdx) {
+      const predIndices = traitNames.map((_, i) => i).filter(i => i !== targetIdx);
+      const predNames = predIndices.map(i => traitNames[i]);
+      const k = predIndices.length;
+
+      const Rxx = predIndices.map((i, rIdx) =>
+        predIndices.map((j, cIdx) => corr[i][j] + (rIdx === cIdx ? 1e-5 : 0))
+      );
+      const rXy = predIndices.map(i => corr[i][targetIdx]);
+      const directEffects = solveLinearSystem(Rxx, rXy);
+
+      // Residual effect R = sqrt(1 - sum(P_iy * r_iy))
+      const r2Total = directEffects.reduce((s, pVal, idx) => s + pVal * rXy[idx], 0);
+      const residual = Math.sqrt(Math.max(0, 1 - r2Total));
+
+      document.getElementById('pathTargetTrait').textContent = traitNames[targetIdx];
+      document.getElementById('pathResidualBadge').textContent = `Residual Effect (R) = ${fmt(residual, 4)} (R² = ${fmt(r2Total * 100, 1)}%)`;
+
+      let html = `<table class="w-full text-xs font-mono-num border-collapse">
+        <thead class="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 uppercase">
+          <tr>
+            <th class="py-2.5 px-3 text-left">Predictor Trait</th>
+            ${predNames.map(n => `<th class="py-2.5 px-2 text-right">${escapeHtml(n)}</th>`).join('')}
+            <th class="py-2.5 px-3 text-right text-emerald-800">Corr (r)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">`;
+
+      predNames.forEach((rowName, i) => {
+        html += `<tr><td class="py-2 px-3 font-sans font-semibold text-slate-800">${escapeHtml(rowName)}</td>`;
+        predNames.forEach((_, j) => {
+          const val = i === j ? directEffects[i] : corr[predIndices[i]][predIndices[j]] * directEffects[j];
+          html += `<td class="py-2 px-2 text-right ${i === j ? 'bg-emerald-50 font-bold text-emerald-900' : 'text-slate-600'}">${fmt(val, 3)}</td>`;
+        });
+        html += `<td class="py-2 px-3 text-right font-semibold text-slate-900">${fmt(rXy[i], 3)}</td></tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('pathMatrixContainer').innerHTML = html;
+    }
+
+    // =========================================================================
+    // HYBRID BREEDING: LINE x TESTER (GCA/SCA) + DIALLEL + HETEROSIS
+    // =========================================================================
+    function runHybridAnalysis() {
+      if (!rawRows.length) return;
+      const traitCol = document.getElementById('hybTraitCol')?.value || document.getElementById('mapPrimaryTrait').value;
+      const lineCol = document.getElementById('hybLineCol')?.value;
+      const testerCol = document.getElementById('hybTesterCol')?.value;
+      const roleCol = document.getElementById('hybRoleCol')?.value;
+      const genoCol = document.getElementById('mapGenotype').value;
+      const checkNameInput = (document.getElementById('hybCheckName')?.value || '').trim();
+      const mode = document.getElementById('hybridModeSelect')?.value || 'LXT';
+
+      if (!lineCol || lineCol === '(None)' || !testerCol || testerCol === '(None)') return;
+
+      document.getElementById('hybridEmptyMsg').classList.add('hidden');
+      document.getElementById('hybridControlsAndResults').classList.remove('hidden');
+
+      // Group observations into Parents, Crosses, and Checks
+      const parentMeans = {}, crossObs = [], checkVals = [];
+      rawRows.forEach(r => {
+        const y = getNumericValue(r[traitCol]);
+        if (isNaN(y)) return;
+        const l = String(r[lineCol] || '').trim();
+        const t = String(r[testerCol] || '').trim();
+        const g = String(r[genoCol] || `${l}x${t}`).trim();
+        const role = (roleCol && roleCol !== '(None)') ? String(r[roleCol] || '').trim() : '';
+
+        if (/check|chk|std/i.test(role) || (checkNameInput && g === checkNameInput)) {
+          checkVals.push(y);
+        } else if (/parent/i.test(role) || (l !== '' && t === '') || (t !== '' && l === '') || (l === t && l !== '')) {
+          const pName = l || t || g;
+          if (!parentMeans[pName]) parentMeans[pName] = [];
+          parentMeans[pName].push(y);
+        } else if (l !== '' && t !== '') {
+          crossObs.push({ line: l, tester: t, cross: g || `${l}×${t}`, y });
+        }
+      });
+
+      const parentAvg = {};
+      Object.keys(parentMeans).forEach(k => {
+        parentAvg[k] = parentMeans[k].reduce((a, b) => a + b, 0) / parentMeans[k].length;
+      });
+      const checkMean = checkVals.length ? checkVals.reduce((a, b) => a + b, 0) / checkVals.length : null;
+
+      if (crossObs.length < 4) {
+        document.getElementById('hybAnovaBody').innerHTML = `<tr><td colspan="5" class="p-4 text-center font-sans text-slate-500">Insufficient cross observations found. Ensure Female/Line and Male/Tester columns are mapped properly.</td></tr>`;
+        return;
+      }
+
+      const lines = [...new Set(crossObs.map(c => c.line))];
+      const testers = [...new Set(crossObs.map(c => c.tester))];
+      const lCount = lines.length, tCount = testers.length;
+      const N = crossObs.length;
+      const grandCrossMean = crossObs.reduce((s, c) => s + c.y, 0) / N;
+
+      const lineTotals = {}, testerTotals = {}, cellVals = {};
+      lines.forEach(l => lineTotals[l] = []);
+      testers.forEach(t => testerTotals[t] = []);
+      crossObs.forEach(c => {
+        lineTotals[c.line].push(c.y);
+        testerTotals[c.tester].push(c.y);
+        const key = `${c.line}___${c.tester}`;
+        if (!cellVals[key]) cellVals[key] = [];
+        cellVals[key].push(c.y);
+      });
+
+      const ssCrossesTotal = crossObs.reduce((s, c) => s + Math.pow(c.y - grandCrossMean, 2), 0);
+      let ssLines = 0, ssTesters = 0, ssCellTotal = 0;
+
+      lines.forEach(l => {
+        const m = lineTotals[l].reduce((a, b) => a + b, 0) / lineTotals[l].length;
+        ssLines += lineTotals[l].length * Math.pow(m - grandCrossMean, 2);
+      });
+      testers.forEach(t => {
+        const m = testerTotals[t].reduce((a, b) => a + b, 0) / testerTotals[t].length;
+        ssTesters += testerTotals[t].length * Math.pow(m - grandCrossMean, 2);
+      });
+      Object.values(cellVals).forEach(arr => {
+        const m = arr.reduce((a, b) => a + b, 0) / arr.length;
+        ssCellTotal += arr.length * Math.pow(m - grandCrossMean, 2);
+      });
+
+      const ssLxT = Math.max(0, ssCellTotal - ssLines - ssTesters);
+      const ssErr = Math.max(1e-9, ssCrossesTotal - ssCellTotal);
+
+      const dfLines = Math.max(1, lCount - 1);
+      const dfTesters = Math.max(1, tCount - 1);
+      const dfLxT = Math.max(1, dfLines * dfTesters);
+      const dfErr = Math.max(1, N - Object.keys(cellVals).length);
+
+      const msLines = ssLines / dfLines, msTesters = ssTesters / dfTesters;
+      const msLxT = ssLxT / dfLxT, msErr = ssErr / dfErr;
+
+      document.getElementById('hybAnovaHeading').textContent = `${mode === 'DIALLEL' ? 'Diallel' : 'Line × Tester'} Combining Ability ANOVA — ${traitCol}`;
+      document.getElementById('hybAnovaBody').innerHTML = `
+        <tr><td class="py-2 px-4 font-sans">Crosses (Hybrids)</td><td class="py-2 px-3 text-right">${Object.keys(cellVals).length - 1}</td><td class="py-2 px-3 text-right">${fmt(ssCellTotal, 2)}</td><td class="py-2 px-3 text-right">${fmt(ssCellTotal / Math.max(1, Object.keys(cellVals).length - 1), 2)}</td><td class="py-2 px-4 text-right">${fmt((ssCellTotal / Math.max(1, Object.keys(cellVals).length - 1)) / msErr, 2)}</td></tr>
+        <tr class="bg-emerald-50/40 font-semibold"><td class="py-2 px-4 font-sans">Lines (GCA Female)</td><td class="py-2 px-3 text-right">${dfLines}</td><td class="py-2 px-3 text-right">${fmt(ssLines, 2)}</td><td class="py-2 px-3 text-right">${fmt(msLines, 2)}</td><td class="py-2 px-4 text-right">${fmt(msLines / msLxT, 2)}</td></tr>
+        <tr class="bg-emerald-50/40 font-semibold"><td class="py-2 px-4 font-sans">Testers (GCA Male)</td><td class="py-2 px-3 text-right">${dfTesters}</td><td class="py-2 px-3 text-right">${fmt(ssTesters, 2)}</td><td class="py-2 px-3 text-right">${fmt(msTesters, 2)}</td><td class="py-2 px-4 text-right">${fmt(msTesters / msLxT, 2)}</td></tr>
+        <tr class="bg-emerald-50/40 font-semibold"><td class="py-2 px-4 font-sans">Line &times; Tester (SCA)</td><td class="py-2 px-3 text-right">${dfLxT}</td><td class="py-2 px-3 text-right">${fmt(ssLxT, 2)}</td><td class="py-2 px-3 text-right">${fmt(msLxT, 2)}</td><td class="py-2 px-4 text-right">${fmt(msLxT / msErr, 2)}</td></tr>
+        <tr><td class="py-2 px-4 font-sans">Error</td><td class="py-2 px-3 text-right">${dfErr}</td><td class="py-2 px-3 text-right">${fmt(ssErr, 2)}</td><td class="py-2 px-3 text-right">${fmt(msErr, 2)}</td><td class="py-2 px-4 text-right">—</td></tr>
+      `;
+
+      // Genetic variance components & Proportional contribution
+      const rRep = Math.max(1, N / Object.keys(cellVals).length);
+      const covHS = ((msLines - msLxT) + (msTesters - msLxT)) / (rRep * (lCount + tCount));
+      const sigma2GCA = Math.max(0, covHS);
+      const sigma2SCA = Math.max(0, (msLxT - msErr) / rRep);
+      const contribLines = ssCellTotal > 0 ? (ssLines / ssCellTotal) * 100 : 0;
+      const contribTesters = ssCellTotal > 0 ? (ssTesters / ssCellTotal) * 100 : 0;
+      const contribLxT = ssCellTotal > 0 ? (ssLxT / ssCellTotal) * 100 : 0;
+
+      document.getElementById('hybGeneActionList').innerHTML = [
+        ['σ² GCA (Additive Proxy)', fmt(sigma2GCA, 4)],
+        ['σ² SCA (Dominance Proxy)', fmt(sigma2SCA, 4)],
+        ['σ² GCA / σ² SCA Ratio', sigma2SCA > 0 ? fmt(sigma2GCA / sigma2SCA, 3) : 'Additive Dominant'],
+        ['Proportional Contribution: Lines', `${fmt(contribLines, 1)} %`],
+        ['Proportional Contribution: Testers', `${fmt(contribTesters, 1)} %`],
+        ['Proportional Contribution: Line × Tester', `${fmt(contribLxT, 1)} %`]
+      ].map(([k, v]) => `<div class="px-4 py-2.5 flex justify-between"><span class="text-slate-600">${k}</span><span class="font-mono-num font-semibold text-slate-900">${v}</span></div>`).join('');
+
+      // GCA Effects Table
+      const gcaRows = [
+        ...lines.map(l => {
+          const m = lineTotals[l].reduce((a, b) => a + b, 0) / lineTotals[l].length;
+          return { name: l, role: 'Line (Female)', mean: m, gca: m - grandCrossMean };
+        }),
+        ...testers.map(t => {
+          const m = testerTotals[t].reduce((a, b) => a + b, 0) / testerTotals[t].length;
+          return { name: t, role: 'Tester (Male)', mean: m, gca: m - grandCrossMean };
+        })
+      ].sort((a, b) => b.gca - a.gca);
+
+      document.getElementById('hybGcaBody').innerHTML = gcaRows.map(g => `
+        <tr>
+          <td class="py-2 px-4 font-semibold text-slate-900">${escapeHtml(g.name)}</td>
+          <td class="py-2 px-3 font-sans text-slate-500">${g.role}</td>
+          <td class="py-2 px-3 text-right">${fmt(g.mean, 2)}</td>
+          <td class="py-2 px-4 text-right font-semibold ${g.gca >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${g.gca >= 0 ? '+' : ''}${fmt(g.gca, 3)}</td>
+        </tr>
+      `).join('');
+
+      // SCA + MPH% + BPH% + Standard Heterosis%
+      const scaRows = Object.keys(cellVals).map(key => {
+        const [l, t] = key.split('___');
+        const f1Mean = cellVals[key].reduce((a, b) => a + b, 0) / cellVals[key].length;
+        const lMean = lineTotals[l].reduce((a, b) => a + b, 0) / lineTotals[l].length;
+        const tMean = testerTotals[t].reduce((a, b) => a + b, 0) / testerTotals[t].length;
+        const sca = f1Mean - lMean - tMean + grandCrossMean;
+
+        const p1 = parentAvg[l], p2 = parentAvg[t];
+        let mph = null, bph = null;
+        if (p1 !== undefined && p2 !== undefined) {
+          const mp = (p1 + p2) / 2;
+          const bp = Math.max(p1, p2);
+          mph = mp !== 0 ? ((f1Mean - mp) / Math.abs(mp)) * 100 : null;
+          bph = bp !== 0 ? ((f1Mean - bp) / Math.abs(bp)) * 100 : null;
+        }
+        const sh = (checkMean !== null && checkMean !== 0) ? ((f1Mean - checkMean) / Math.abs(checkMean)) * 100 : null;
+        return { cross: `${l} × ${t}`, f1Mean, sca, mph, bph, sh };
+      }).sort((a, b) => b.f1Mean - a.f1Mean);
+
+      document.getElementById('hybScaHetBody').innerHTML = scaRows.map(s => `
+        <tr>
+          <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(s.cross)}</td>
+          <td class="py-2 px-2 text-right">${fmt(s.f1Mean, 2)}</td>
+          <td class="py-2 px-2 text-right ${s.sca >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${s.sca >= 0 ? '+' : ''}${fmt(s.sca, 2)}</td>
+          <td class="py-2 px-2 text-right">${s.mph !== null ? fmt(s.mph, 1) + '%' : '—'}</td>
+          <td class="py-2 px-2 text-right">${s.bph !== null ? fmt(s.bph, 1) + '%' : '—'}</td>
+          <td class="py-2 px-3 text-right font-semibold">${s.sh !== null ? fmt(s.sh, 1) + '%' : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // MULTI-TRAIT SELECTION INDEX
+    // =========================================================================
+    function computeSelectionIndex() {
+      if (!cachedTraitResults.length) return;
+      const weights = [...document.querySelectorAll('.sel-weight-input')].map(inp => Number(inp.value) || 0);
+      const allGenos = cachedTraitResults[0].genotypeRows.map(g => g.genotype);
+
+      const traitStats = cachedTraitResults.map(tr => {
+        const vals = allGenos.map(g => tr.genotypeRows.find(x => x.genotype === g)?.adjMean ?? tr.grandMean);
+        const m = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const sd = Math.sqrt(vals.reduce((s, v) => s + Math.pow(v - m, 2), 0) / Math.max(1, vals.length - 1)) || 1;
+        return { m, sd, h2: Math.max(0.1, tr.h2Broad / 100) };
+      });
+
+      const scored = allGenos.map(g => {
+        let indexScore = 0;
+        const traitVals = cachedTraitResults.map((tr, j) => {
+          const val = tr.genotypeRows.find(x => x.genotype === g)?.adjMean ?? tr.grandMean;
+          indexScore += weights[j] * traitStats[j].h2 * ((val - traitStats[j].m) / traitStats[j].sd);
+          return val;
+        });
+        return { genotype: g, indexScore, traitVals };
+      }).sort((a, b) => b.indexScore - a.indexScore);
+
+      const shownTraits = cachedTraitResults.slice(0, 4);
+      document.getElementById('selIndexHead').innerHTML = `
+        <tr>
+          <th class="py-2.5 px-3">Rank</th>
+          <th class="py-2.5 px-3">Genotype</th>
+          <th class="py-2.5 px-3 text-right text-emerald-800">Index Score</th>
+          ${shownTraits.map(t => `<th class="py-2.5 px-3 text-right">${escapeHtml(t.traitCol)}</th>`).join('')}
+        </tr>
+      `;
+      document.getElementById('selIndexBody').innerHTML = scored.map((s, idx) => `
+        <tr class="${idx < 5 ? 'bg-emerald-50/40' : ''}">
+          <td class="py-2 px-3 text-slate-500">#${idx + 1}</td>
+          <td class="py-2 px-3 font-semibold text-slate-900">${escapeHtml(s.genotype)}</td>
+          <td class="py-2 px-3 text-right font-bold ${s.indexScore >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${s.indexScore >= 0 ? '+' : ''}${fmt(s.indexScore, 3)}</td>
+          ${s.traitVals.slice(0, 4).map(v => `<td class="py-2 px-3 text-right">${fmt(v, 1)}</td>`).join('')}
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // =========================================================================
+    // MULTI-ENVIRONMENT TRIAL: FINLAY-WILKINSON + AMMI + GGE
+    // AMMI/GGE use exact SVD of complete genotype x environment means.
+    // Missing cells are not imputed: incomplete METs are refused.
+    // =========================================================================
+    function symmetricEigenJacobi(input) {
+      const n = input.length;
+      const A = input.map(r => [...r]);
+      const V = Array.from({length:n}, (_,i) => Array.from({length:n},(_,j) => i===j ? 1 : 0));
+      for (let iter=0; iter<Math.max(30, 12*n*n); iter++) {
+        let p=0, q=1, max=0;
+        for (let i=0;i<n;i++) for (let j=i+1;j<n;j++) if (Math.abs(A[i][j])>max) {max=Math.abs(A[i][j]);p=i;q=j;}
+        if (max < 1e-12) break;
+        const tau=(A[q][q]-A[p][p])/(2*A[p][q]);
+        const t=(tau>=0?1:-1)/(Math.abs(tau)+Math.sqrt(1+tau*tau));
+        const c=1/Math.sqrt(1+t*t), sn=t*c;
+        const app=A[p][p], aqq=A[q][q], apq=A[p][q];
+        A[p][p]=app-t*apq; A[q][q]=aqq+t*apq; A[p][q]=A[q][p]=0;
+        for(let k=0;k<n;k++) if(k!==p && k!==q) { const akp=A[k][p], akq=A[k][q]; A[k][p]=A[p][k]=c*akp-sn*akq; A[k][q]=A[q][k]=sn*akp+c*akq; }
+        for(let k=0;k<n;k++) { const vkp=V[k][p], vkq=V[k][q]; V[k][p]=c*vkp-sn*vkq; V[k][q]=sn*vkp+c*vkq; }
+      }
+      return A.map((r,i)=>({value:r[i], vector:V.map(row=>row[i])})).sort((a,b)=>b.value-a.value);
+    }
+
+    function matrixSVDscores(M) {
+      const n=M.length, p=M[0].length;
+      const gram=Array.from({length:p},(_,i)=>Array.from({length:p},(_,j)=>M.reduce((s,row)=>s+row[i]*row[j],0)));
+      const eig=symmetricEigenJacobi(gram).filter(e=>e.value>1e-10);
+      const total=eig.reduce((s,e)=>s+e.value,0) || 1;
+      const comps=eig.slice(0,2).map(e=>{
+        const singular=Math.sqrt(e.value), v=e.vector;
+        // Fix arbitrary eigenvector sign for reproducible presentation.
+        const pivot=v.findIndex(x=>Math.abs(x)>1e-10); if(pivot>=0 && v[pivot]<0) for(let j=0;j<v.length;j++) v[j]*=-1;
+        const scores=M.map(row=>row.reduce((s,x,j)=>s+x*v[j],0));
+        return {scores, loadings:v, singular, variance:e.value/total*100};
+      });
+      while(comps.length<2) comps.push({scores:Array(n).fill(0),loadings:Array(p).fill(0),singular:0,variance:0});
+      return {components:comps,totalSS:total};
+    }
+
+    function buildGxEStability(primaryTrait) {
+      const envCol=document.getElementById('mapEnv').value;
+      const genoCol=document.getElementById('mapGenotype').value;
+      const container=document.getElementById('gxeContent');
+      if(!envCol || envCol==='(None)') { container.innerHTML='<div class="p-4 rounded-xl bg-slate-50 border text-xs text-slate-600">Select an environment/location column. At least 2 environments and 2 genotypes are required.</div>'; return; }
+      const envs=[...new Set(rawRows.map(r=>String(r[envCol]||'').trim()).filter(Boolean))].sort();
+      const genos=[...new Set(rawRows.map(r=>String(r[genoCol]||'').trim()).filter(Boolean))].sort();
+      if(envs.length<2 || genos.length<2) { container.innerHTML='<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">At least 2 genotypes and 2 environments are required.</div>'; return; }
+      const cells=genos.map(g=>envs.map(e=>{
+        const vals=rawRows.filter(r=>String(r[envCol]||'').trim()===e && String(r[genoCol]||'').trim()===g).map(r=>getNumericValue(r[primaryTrait])).filter(Number.isFinite);
+        return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+      }));
+      const missing=[];
+      cells.forEach((row,i)=>row.forEach((v,j)=>{if(v===null) missing.push(`${genos[i]} × ${envs[j]}`);}));
+      if(missing.length) { container.innerHTML=`<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"><b>AMMI/GGE not run:</b> the genotype × environment table is incomplete (${missing.length} missing cells). This version does not impute missing means. First missing cells: ${escapeHtml(missing.slice(0,8).join('; '))}${missing.length>8?'…':''}. Finlay–Wilkinson summaries are also withheld to avoid silently changing the MET population.</div>`; return; }
+      const G=genos.length,E=envs.length;
+      const envMeans=envs.map((_,j)=>cells.reduce((s,row)=>s+row[j],0)/G);
+      const genoMeans=cells.map(row=>row.reduce((a,b)=>a+b,0)/E);
+      const grand=cells.flat().reduce((a,b)=>a+b,0)/(G*E);
+      const envIndex=envMeans.map(x=>x-grand);
+      const indexSS=envIndex.reduce((s,x)=>s+x*x,0);
+      const interaction=cells.map((row,i)=>row.map((v,j)=>v-genoMeans[i]-envMeans[j]+grand));
+      const ammi=matrixSVDscores(interaction);
+      // GGE = G + GE after environment-centering each genotype mean.
+      const gge=cells.map(row=>row.map((v,j)=>v-envMeans[j]));
+      const ggeSvd=matrixSVDscores(gge);
+      const rows=genos.map((g,i)=>{
+        const bi=indexSS>1e-12?envIndex.reduce((s,x,j)=>s+x*(cells[i][j]-genoMeans[i]),0)/indexSS:NaN;
+        const dev=envIndex.reduce((s,x,j)=>s+Math.pow(cells[i][j]-(genoMeans[i]+bi*x),2),0);
+        const wi=envs.reduce((s,_,j)=>s+Math.pow(interaction[i][j],2),0);
+        return {g,mean:genoMeans[i],bi,dev,wi,ipca1:ammi.components[0].scores[i],ipca2:ammi.components[1].scores[i],pc1:ggeSvd.components[0].scores[i],pc2:ggeSvd.components[1].scores[i]};
+      }).sort((a,b)=>b.mean-a.mean);
+      const note=`Complete ${G} × ${E} genotype-environment mean table; AMMI/GGE use unweighted SVD of cell means. No replication-level error term, significance test, or missing-value imputation is fitted. IPCA/PC signs are arbitrary.`;
+      container.innerHTML=`
+        <div class="p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900">${note}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 border rounded-lg"><b>AMMI interaction</b><div>IPCA1: ${fmt(ammi.components[0].variance,1)}% of GE SS</div><div>IPCA2: ${fmt(ammi.components[1].variance,1)}% of GE SS</div><div>Combined: ${fmt(ammi.components[0].variance+ammi.components[1].variance,1)}%</div></div>
+          <div class="p-3 border rounded-lg"><b>GGE (G + GE)</b><div>PC1: ${fmt(ggeSvd.components[0].variance,1)}% of GGE SS</div><div>PC2: ${fmt(ggeSvd.components[1].variance,1)}% of GGE SS</div><div>Combined: ${fmt(ggeSvd.components[0].variance+ggeSvd.components[1].variance,1)}%</div></div>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-lg"><table class="w-full text-left text-xs font-mono-num"><thead class="bg-slate-50 text-[10px] uppercase text-slate-500"><tr>
+          <th class="p-2">Genotype</th><th class="p-2 text-right">Mean</th><th class="p-2 text-right">FW bᵢ</th><th class="p-2 text-right">FW deviation SS*</th><th class="p-2 text-right">Wᵢ²</th><th class="p-2 text-right">AMMI IPCA1</th><th class="p-2 text-right">AMMI IPCA2</th><th class="p-2 text-right">GGE PC1</th><th class="p-2 text-right">GGE PC2</th>
+        </tr></thead><tbody class="divide-y">${rows.map(r=>`<tr><td class="p-2 font-semibold">${escapeHtml(r.g)}</td><td class="p-2 text-right">${fmt(r.mean,3)}</td><td class="p-2 text-right">${fmt(r.bi,3)}</td><td class="p-2 text-right">${fmt(r.dev,3)}</td><td class="p-2 text-right">${fmt(r.wi,3)}</td><td class="p-2 text-right">${fmt(r.ipca1,3)}</td><td class="p-2 text-right">${fmt(r.ipca2,3)}</td><td class="p-2 text-right">${fmt(r.pc1,3)}</td><td class="p-2 text-right">${fmt(r.pc2,3)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="text-[10px] text-slate-500">*FW deviation is residual sum of squares from the genotype-specific linear regression on the environmental index (not a tested Eberhart–Russell deviation mean square). Wᵢ² is the genotype's squared interaction contribution. Use replicated MET mixed-model analysis for standard errors, tests and recommendations.</p>`;
+    }
+
+    // =========================================================================
+    // 4-MODEL ML BENCHMARK & INTERACTIVE YIELD SIMULATOR
+    // =========================================================================
+    function runFourModelMLStudio(matrix, genos, traitNames, targetIdx) {
+      const featureIndices = traitNames.map((_, i) => i).filter(i => i !== targetIdx);
+      const featureNames = featureIndices.map(i => traitNames[i]);
+      const n = matrix.length, p = featureIndices.length;
+      const y = matrix.map(r => r[targetIdx]);
+      const X = matrix.map(r => featureIndices.map(j => r[j]));
+
+      const fitLinearRidge = (XTr, yTr, lambda) => {
+        const m = XTr.length;
+        const yMean = yTr.reduce((a, b) => a + b, 0) / m;
+        const xMeans = Array.from({ length: p }, (_, j) => XTr.reduce((s, r) => s + r[j], 0) / m);
+        const xStds = Array.from({ length: p }, (_, j) => {
+          const v = XTr.reduce((s, r) => s + Math.pow(r[j] - xMeans[j], 2), 0) / Math.max(1, m - 1);
+          return Math.sqrt(v) || 1;
+        });
+        const Zt = XTr.map(r => r.map((v, j) => (v - xMeans[j]) / xStds[j]));
+        const yc = yTr.map(v => v - yMean);
+        const XtX = Array.from({ length: p }, (_, i) => Array.from({ length: p }, (_, j) => Zt.reduce((acc, row) => acc + row[i] * row[j], 0) + (i === j ? lambda : 0)));
+        const Xty = Array.from({ length: p }, (_, i) => Zt.reduce((acc, row, rIdx) => acc + row[i] * yc[rIdx], 0));
+        const beta = solveLinearSystem(XtX, Xty);
+        return xRow => yMean + xRow.map((v, j) => (v - xMeans[j]) / xStds[j]).reduce((s, v, j) => s + v * beta[j], 0);
+      };
+
+      const fitRandomForest = (XTr, yTr) => {
+        const m = XTr.length, trees = [];
+        for (let t = 0; t < 25; t++) {
+          const bootIdx = Array.from({ length: m }, (_, i) => (i * 7 + t * 3) % m);
+          trees.push(buildTreeNode(bootIdx.map(i => XTr[i]), bootIdx.map(i => yTr[i]), 0, 3, t));
+        }
+        return xRow => trees.reduce((s, tree) => s + predictTree(tree, xRow), 0) / trees.length;
+      };
+
+      function buildTreeNode(bX, by, depth, maxDepth, seed) {
+        const meanY = by.reduce((a, b) => a + b, 0) / by.length;
+        if (depth >= maxDepth || by.length < 4) return { leaf: true, val: meanY };
+        let bestFeat = 0, bestThresh = 0, bestErr = Infinity, found = false;
+        for (let f = 0; f < p; f++) {
+          if ((f + seed + depth) % 2 === 1 && p > 2) continue;
+          const sortedVals = [...new Set(bX.map(r => r[f]))].sort((a, b) => a - b);
+          for (let sIdx = 0; sIdx < sortedVals.length - 1; sIdx++) {
+            const thresh = (sortedVals[sIdx] + sortedVals[sIdx + 1]) / 2;
+            const leftY = [], rightY = [];
+            bX.forEach((r, idx) => (r[f] <= thresh ? leftY : rightY).push(by[idx]));
+            if (leftY.length < 2 || rightY.length < 2) continue;
+            const lMean = leftY.reduce((a, b) => a + b, 0) / leftY.length;
+            const rMean = rightY.reduce((a, b) => a + b, 0) / rightY.length;
+            const err = leftY.reduce((s, v) => s + Math.pow(v - lMean, 2), 0) + rightY.reduce((s, v) => s + Math.pow(v - rMean, 2), 0);
+            if (err < bestErr) { bestErr = err; bestFeat = f; bestThresh = thresh; found = true; }
+          }
+        }
+        if (!found) return { leaf: true, val: meanY };
+        const lX = [], ly = [], rX = [], ry = [];
+        bX.forEach((r, idx) => { if (r[bestFeat] <= bestThresh) { lX.push(r); ly.push(by[idx]); } else { rX.push(r); ry.push(by[idx]); } });
+        return { leaf: false, feat: bestFeat, thresh: bestThresh, left: buildTreeNode(lX, ly, depth + 1, maxDepth, seed + 1), right: buildTreeNode(rX, ry, depth + 1, maxDepth, seed + 2) };
+      }
+
+      function predictTree(node, xRow) {
+        return node.leaf ? node.val : (xRow[node.feat] <= node.thresh ? predictTree(node.left, xRow) : predictTree(node.right, xRow));
+      }
+
+      const fitKNN = (XTr, yTr) => {
+        const m = XTr.length;
+        const xMeans = Array.from({ length: p }, (_, j) => XTr.reduce((s, r) => s + r[j], 0) / m);
+        const xStds = Array.from({ length: p }, (_, j) => Math.sqrt(XTr.reduce((s, r) => s + Math.pow(r[j] - xMeans[j], 2), 0) / Math.max(1, m - 1)) || 1);
+        const Zt = XTr.map(r => r.map((v, j) => (v - xMeans[j]) / xStds[j]));
+        return xRow => {
+          const zq = xRow.map((v, j) => (v - xMeans[j]) / xStds[j]);
+          const dists = Zt.map((zr, i) => ({ d: Math.sqrt(sqDist(zr, zq)) + 1e-5, y: yTr[i] })).sort((a, b) => a.d - b.d).slice(0, Math.min(3, m));
+          const wSum = dists.reduce((s, k) => s + 1 / k.d, 0);
+          return dists.reduce((s, k) => s + (1 / k.d) * k.y, 0) / wSum;
+        };
+      };
+
+      const predsOLS = [], predsRidge = [], predsRF = [], predsKNN = [];
+      for (let i = 0; i < n; i++) {
+        const XTr = X.filter((_, idx) => idx !== i), yTr = y.filter((_, idx) => idx !== i);
+        predsOLS.push(fitLinearRidge(XTr, yTr, 0)(X[i]));
+        predsRidge.push(fitLinearRidge(XTr, yTr, 0.8)(X[i]));
+        predsRF.push(fitRandomForest(XTr, yTr)(X[i]));
+        predsKNN.push(fitKNN(XTr, yTr)(X[i]));
+      }
+
+      const evalMetrics = preds => {
+        const yMean = y.reduce((a, b) => a + b, 0) / n;
+        const ssTot = y.reduce((s, v) => s + Math.pow(v - yMean, 2), 0) || 1;
+        const ssRes = y.reduce((s, v, i) => s + Math.pow(v - preds[i], 2), 0);
+        const mae = y.reduce((s, v, i) => s + Math.abs(v - preds[i]), 0) / n;
+        return { r2: Math.max(-1, 1 - ssRes / ssTot), rmse: Math.sqrt(ssRes / n), mae };
+      };
+
+      const models = [
+        { name: 'Ridge Regression (L2)', desc: 'Ridge regression; scaling is estimated within each training fold', ...evalMetrics(predsRidge), preds: predsRidge },
+        { name: 'Random Forest Ensemble', desc: '25 randomized regression trees (browser approximation)', ...evalMetrics(predsRF), preds: predsRF },
+        { name: 'Multiple Linear (OLS)', desc: 'Unregularized least-squares; may be unstable with collinearity', ...evalMetrics(predsOLS), preds: predsOLS },
+        { name: 'k-Nearest Neighbors (KNN)', desc: 'Distance-weighted germplasm similarity (k=3)', ...evalMetrics(predsKNN), preds: predsKNN }
+      ].sort((a, b) => b.r2 - a.r2);
+
+      const bestModel = models[0];
+      document.getElementById('mlTargetBadge').textContent = traitNames[targetIdx];
+      document.getElementById('bestModelBadge').textContent = `Top Model: ${bestModel.name} (R² = ${fmt(bestModel.r2, 3)})`;
+
+      document.getElementById('mlModelCards').innerHTML = models.map((m, idx) => `
+        <div class="rounded-xl border ${idx === 0 ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/40'} p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-900">${m.name}</span>
+            ${idx === 0 ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-700 text-white">Best</span>' : ''}
+          </div>
+          <p class="text-[11px] text-slate-500">${m.desc}</p>
+          <div class="pt-1 grid grid-cols-3 gap-1 text-xs font-mono-num border-t border-slate-200/80">
+            <div><div class="text-[10px] text-slate-400">row-wise LOOCV R²</div><div class="font-bold text-slate-900">${fmt(m.r2, 3)}</div></div>
+            <div><div class="text-[10px] text-slate-400">RMSE</div><div class="font-semibold text-slate-800">${fmt(m.rmse, 2)}</div></div>
+            <div><div class="text-[10px] text-slate-400">MAE</div><div class="font-semibold text-slate-800">${fmt(m.mae, 2)}</div></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('mlPredTableBody').innerHTML = genos.map((g, i) => {
+        const resVal = y[i] - bestModel.preds[i];
+        return `
+          <tr>
+            <td class="py-1.5 px-3 font-semibold text-slate-800">${escapeHtml(g)}</td>
+            <td class="py-1.5 px-3 text-right">${fmt(y[i], 2)}</td>
+            <td class="py-1.5 px-3 text-right text-emerald-800">${fmt(predsRidge[i], 2)}</td>
+            <td class="py-1.5 px-3 text-right text-slate-700">${fmt(predsRF[i], 2)}</td>
+            <td class="py-1.5 px-3 text-right text-slate-500">${resVal >= 0 ? '+' : ''}${fmt(resVal, 2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const fullRidgeFn = fitLinearRidge(X, y, 0.8), fullRFFn = fitRandomForest(X, y);
+      const yGrandMean = y.reduce((a, b) => a + b, 0) / n;
+      cachedMLState = { fullRidgeFn, fullRFFn, yGrandMean, featureNames, X };
+      document.getElementById('simTargetLabel').textContent = traitNames[targetIdx];
+
+      document.getElementById('simulatorSliders').innerHTML = featureNames.map((fn, j) => {
+        const colVals = X.map(r => r[j]);
+        const minV = Math.min(...colVals), maxV = Math.max(...colVals);
+        const meanV = colVals.reduce((a, b) => a + b, 0) / n;
+        const stepV = Math.max(0.01, (maxV - minV) / 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-medium text-slate-700">${escapeHtml(fn)}</span>
+              <span id="simVal-${j}" class="font-mono-num font-semibold text-slate-900">${fmt(meanV, 2)}</span>
+            </div>
+            <input type="range" id="simSlider-${j}" min="${minV}" max="${maxV}" step="${stepV}" value="${meanV}"
+              oninput="updateSimulatorPrediction()" class="w-full accent-emerald-700 cursor-pointer" />
+          </div>
+        `;
+      }).join('');
+      updateSimulatorPrediction();
+    }
+
+    function updateSimulatorPrediction() {
+      if (!cachedMLState) return;
+      const { fullRidgeFn, fullRFFn, yGrandMean, featureNames } = cachedMLState;
+      const xInput = featureNames.map((_, j) => {
+        const val = Number(document.getElementById(`simSlider-${j}`).value);
+        document.getElementById(`simVal-${j}`).textContent = fmt(val, 2);
+        return val;
+      });
+      const predEnsemble = 0.6 * fullRidgeFn(xInput) + 0.4 * fullRFFn(xInput);
+      const diffPct = yGrandMean !== 0 ? ((predEnsemble - yGrandMean) / Math.abs(yGrandMean)) * 100 : 0;
+      document.getElementById('simPredictedValue').textContent = fmt(predEnsemble, 2);
+      document.getElementById('simDeltaGrandMean').innerHTML = `<div>Trial Mean: ${fmt(yGrandMean, 2)}</div><div class="font-semibold">${diffPct >= 0 ? '+' : ''}${fmt(diffPct, 1)}% vs Mean</div>`;
+    }
+
+    // =========================================================================
+    // PCA, K-MEANS & LINEAR ALGEBRA HELPERS
+    // =========================================================================
+    function pearsonR(x, y) {
+      const n = x.length, mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
+      let num = 0, dx = 0, dy = 0;
+      for (let i = 0; i < n; i++) { num += (x[i] - mx) * (y[i] - my); dx += Math.pow(x[i] - mx, 2); dy += Math.pow(y[i] - my, 2); }
+      return (dx > 0 && dy > 0) ? num / Math.sqrt(dx * dy) : 0;
+    }
+
+    function computePCA(corrMatrix, Z) {
+      const p = corrMatrix.length, nComp = Math.min(p, 4);
+      let A = corrMatrix.map(row => [...row]);
+      const eigenvalues = [], eigenvectors = [];
+      for (let c = 0; c < nComp; c++) {
+        let v = Array.from({ length: p }, (_, i) => (i === c ? 1 : 0.25));
+        for (let iter = 0; iter < 60; iter++) {
+          const Av = A.map(row => row.reduce((s, val, j) => s + val * v[j], 0));
+          const norm = Math.sqrt(Av.reduce((s, x) => s + x * x, 0)) || 1;
+          v = Av.map(x => x / norm);
+        }
+        const Av = A.map(row => row.reduce((s, val, j) => s + val * v[j], 0));
+        const lambda = Math.max(0, v.reduce((s, val, i) => s + val * Av[i], 0));
+        eigenvalues.push(lambda); eigenvectors.push(v);
+        for (let i = 0; i < p; i++) for (let j = 0; j < p; j++) A[i][j] -= lambda * v[i] * v[j];
+      }
+      return { eigenvalues, eigenvectors, scores: Z.map(row => eigenvectors.map(ev => row.reduce((s, val, j) => s + val * ev[j], 0))), totalVar: p };
+    }
+
+    function renderPCA(pca, genos, traitNames) {
+      const pc1Pct = (pca.eigenvalues[0] / pca.totalVar) * 100;
+      const pc2Pct = ((pca.eigenvalues[1] || 0) / pca.totalVar) * 100;
+      document.getElementById('pcaVarianceBadge').textContent = `PC1+PC2: ${fmt(pc1Pct + pc2Pct, 1)}% Var`;
+      let cum = 0;
+      document.getElementById('pcaEigenBody').innerHTML = pca.eigenvalues.map((ev, i) => {
+        const pct = (ev / pca.totalVar) * 100; cum += pct;
+        return `<tr><td class="py-1.5 px-2 font-semibold">PC${i + 1}</td><td class="py-1.5 px-2 text-right">${fmt(ev, 3)}</td><td class="py-1.5 px-2 text-right">${fmt(pct, 1)}%</td><td class="py-1.5 px-2 text-right">${fmt(cum, 1)}%</td></tr>`;
+      }).join('');
+
+      const svg = document.getElementById('pcaSvg');
+      const xs = pca.scores.map(s => s[0]), ys = pca.scores.map(s => s[1] || 0);
+      const maxAbsX = Math.max(1, ...xs.map(Math.abs)) * 1.25, maxAbsY = Math.max(1, ...ys.map(Math.abs)) * 1.25;
+      const toX = x => 230 + (x / maxAbsX) * 190, toY = y => 160 - (y / maxAbsY) * 130;
+
+      let svgContent = `<line x1="30" y1="160" x2="430" y2="160" stroke="#cbd5e1" stroke-dasharray="3,3" /><line x1="230" y1="20" x2="230" y2="300" stroke="#cbd5e1" stroke-dasharray="3,3" />
+        <text x="425" y="154" text-anchor="end" font-size="10" fill="#64748b">PC1 (${fmt(pc1Pct, 1)}%)</text><text x="236" y="30" font-size="10" fill="#64748b">PC2 (${fmt(pc2Pct, 1)}%)</text>`;
+
+      traitNames.forEach((tn, j) => {
+        const lx = pca.eigenvectors[0][j] * maxAbsX * 0.75, ly = (pca.eigenvectors[1] ? pca.eigenvectors[1][j] : 0) * maxAbsY * 0.75;
+        svgContent += `<line x1="230" y1="160" x2="${toX(lx)}" y2="${toY(ly)}" stroke="#f59e0b" stroke-width="1.2" opacity="0.7" /><text x="${toX(lx)}" y="${toY(ly) - 3}" font-size="9" fill="#b45309" font-weight="600">${escapeHtml(tn)}</text>`;
+      });
+      pca.scores.forEach((sc, i) => {
+        const cx = toX(sc[0]), cy = toY(sc[1] || 0);
+        svgContent += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#047857" opacity="0.88" /><text x="${cx + 6}" y="${cy + 3}" font-size="9" fill="#0f172a">${escapeHtml(genos[i])}</text>`;
+      });
+      svg.innerHTML = svgContent;
+    }
+
+    function runKMeans(Z, K) {
+      const n = Z.length, p = Z[0].length, centroids = [[...Z[0]]];
+      while (centroids.length < K) {
+        let bestIdx = 0, bestDist = -1;
+        for (let i = 0; i < n; i++) {
+          const minD = Math.min(...centroids.map(c => sqDist(Z[i], c)));
+          if (minD > bestDist) { bestDist = minD; bestIdx = i; }
+        }
+        centroids.push([...Z[bestIdx]]);
+      }
+      let labels = Array(n).fill(0);
+      for (let iter = 0; iter < 30; iter++) {
+        let changed = false;
+        for (let i = 0; i < n; i++) {
+          let bestC = 0, minD = Infinity;
+          for (let c = 0; c < K; c++) { const d = sqDist(Z[i], centroids[c]); if (d < minD) { minD = d; bestC = c; } }
+          if (labels[i] !== bestC) { labels[i] = bestC; changed = true; }
+        }
+        if (!changed) break;
+        for (let c = 0; c < K; c++) {
+          const members = Z.filter((_, i) => labels[i] === c);
+          if (members.length) for (let j = 0; j < p; j++) centroids[c][j] = members.reduce((s, m) => s + m[j], 0) / members.length;
+        }
+      }
+      return { labels, K };
+    }
+
+    function sqDist(a, b) { return a.reduce((s, v, i) => s + Math.pow(v - b[i], 2), 0); }
+
+    function renderKMeans(km, rawMatrix, genos, traitNames) {
+      document.getElementById('clusterHead').innerHTML = `<tr><th class="py-2 px-2">Cluster</th><th class="py-2 px-2 text-right">Count</th>${traitNames.slice(0, 4).map(t => `<th class="py-2 px-2 text-right">${escapeHtml(t)}</th>`).join('')}</tr>`;
+      let bodyHtml = '', membersHtml = '';
+      for (let c = 0; c < km.K; c++) {
+        const idxList = km.labels.map((lbl, i) => lbl === c ? i : -1).filter(i => i !== -1);
+        const count = idxList.length;
+        const traitMeans = traitNames.slice(0, 4).map((_, j) => count ? fmt(idxList.reduce((s, idx) => s + rawMatrix[idx][j], 0) / count, 1) : '—');
+        bodyHtml += `<tr><td class="py-2 px-2 font-semibold text-emerald-800">Cluster ${c + 1}</td><td class="py-2 px-2 text-right">${count}</td>${traitMeans.map(m => `<td class="py-2 px-2 text-right">${m}</td>`).join('')}</tr>`;
+        membersHtml += `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200"><span class="font-semibold text-emerald-800">Cluster ${c + 1} (${count}):</span> <span class="font-mono-num text-slate-700">${idxList.map(i => escapeHtml(genos[i])).join(', ') || 'None'}</span></div>`;
+      }
+      document.getElementById('clusterBody').innerHTML = bodyHtml;
+      document.getElementById('clusterMembersList').innerHTML = membersHtml;
+    }
+
+    function solveLinearSystem(A, b) {
+      const n = b.length, M = A.map((row, i) => [...row, b[i]]);
+      for (let i = 0; i < n; i++) {
+        let maxRow = i;
+        for (let k = i + 1; k < n; k++) if (Math.abs(M[k][i]) > Math.abs(M[maxRow][i])) maxRow = k;
+        [M[i], M[maxRow]] = [M[maxRow], M[i]];
+        const piv = M[i][i] || 1e-8;
+        for (let j = i; j <= n; j++) M[i][j] /= piv;
+        for (let k = 0; k < n; k++) if (k !== i) { const f = M[k][i]; for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j]; }
+      }
+      return M.map(r => r[n]);
+    }
+
+    // =========================================================================
+    // FIELD TRIAL LAYOUT DESIGNER (CRD, RCBD, ALPHA, AUGMENTED, LSD, SPLIT)
+    // =========================================================================
+    function toggleDesignInputs() {
+      const t = document.getElementById('desType').value;
+      document.getElementById('alphaBlockInput').classList.toggle('hidden', t !== 'ALPHA');
+      document.getElementById('augCheckInput').classList.toggle('hidden', t !== 'AUGMENTED');
+      document.getElementById('splitMainInput').classList.toggle('hidden', t !== 'SPLIT');
+      document.getElementById('lblGenotypes').textContent = t === 'AUGMENTED' ? 'Unreplicated Test Entries' : t === 'LSD' ? 'Square Size (v × v)' : 'Genotypes / Sub-Plots (v)';
+      document.getElementById('lblReps').textContent = t === 'AUGMENTED' ? 'Augmented Blocks (b)' : 'Replications (r)';
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+
+    function generateFieldDesign() {
+      const type = document.getElementById('desType').value;
+      const v = Math.max(2, Number(document.getElementById('desGenotypes').value) || 20);
+      const r = Math.max(2, Number(document.getElementById('desReps').value) || 3);
+      const customLines = document.getElementById('desCustomNames').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+      generatedFieldbook = [];
+      let html = '';
+
+      if (type === 'RCBD' || type === 'CRD') {
+        const entries = Array.from({ length: v }, (_, i) => customLines[i] || `G-${String(i + 1).padStart(2, '0')}`);
+        if (type === 'CRD') {
+          const allUnits = shuffle(entries.flatMap(g => Array.from({ length: r }, (_, repIdx) => ({ g, rep: repIdx + 1 }))));
+          html += `<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60"><div class="text-xs font-semibold text-slate-800 mb-2">Completely Randomized Grid (${v} Genotypes × ${r} Reps)</div><div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">`;
+          allUnits.forEach((u, idx) => {
+            const plot = 101 + idx;
+            generatedFieldbook.push({ Plot: plot, Rep: u.rep, Genotype: u.g });
+            html += `<div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs"><div class="text-[10px] font-mono-num text-slate-400">Plot ${plot} • R${u.rep}</div><div class="font-mono-num font-semibold text-slate-900 truncate">${escapeHtml(u.g)}</div></div>`;
+          });
+          html += `</div></div>`;
+        } else {
+          for (let rep = 1; rep <= r; rep++) {
+            const rand = shuffle(entries);
+            html += `<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60"><div class="text-xs font-semibold text-slate-800 mb-2">Replication ${rep}</div><div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">`;
+            rand.forEach((g, idx) => {
+              const plot = rep * 100 + (idx + 1);
+              generatedFieldbook.push({ Plot: plot, Rep: rep, Block: rep, Genotype: g });
+              html += `<div class="bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-xs"><div class="text-[10px] font-mono-num text-slate-400">Plot ${plot}</div><div class="font-mono-num font-semibold text-slate-900 truncate">${escapeHtml(g)}</div></div>`;
+            });
+            html += `</div></div>`;
+          }
+        }
+      } else if (type === 'LSD') {
+        const size = Math.min(12, v);
+        const entries = Array.from({ length: size }, (_, i) => customLines[i] || `G-${String(i + 1).padStart(2, '0')}`);
+        const rowPerm = shuffle(Array.from({ length: size }, (_, i) => i));
+        const colPerm = shuffle(Array.from({ length: size }, (_, i) => i));
+        html += `<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-2"><div class="text-xs font-semibold text-slate-800">${size} × ${size} Randomized Latin Square</div><div class="overflow-x-auto"><table class="w-full text-xs font-mono-num border-collapse">`;
+        for (let i = 0; i < size; i++) {
+          html += `<tr>`;
+          for (let j = 0; j < size; j++) {
+            const g = entries[(rowPerm[i] + colPerm[j]) % size];
+            const plot = (i + 1) * 100 + (j + 1);
+            generatedFieldbook.push({ Plot: plot, Row: i + 1, Column: j + 1, Genotype: g });
+            html += `<td class="border border-slate-200 bg-white p-2 text-center"><div class="text-[10px] text-slate-400">R${i + 1}C${j + 1}</div><div class="font-semibold text-slate-900">${escapeHtml(g)}</div></td>`;
+          }
+          html += `</tr>`;
+        }
+        html += `</table></div></div>`;
+      } else if (type === 'SPLIT') {
+        const mCount = Math.max(2, Number(document.getElementById('desMainPlots').value) || 3);
+        const entries = Array.from({ length: v }, (_, i) => customLines[i] || `G-${String(i + 1).padStart(2, '0')}`);
+        const mains = Array.from({ length: mCount }, (_, i) => `MainPlot-${i + 1}`);
+        for (let rep = 1; rep <= r; rep++) {
+          const randMains = shuffle(mains);
+          html += `<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-2.5"><div class="text-xs font-semibold text-slate-800">Replication ${rep}</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">`;
+          let pIdx = 1;
+          randMains.forEach(mp => {
+            const randSub = shuffle(entries);
+            html += `<div class="bg-white border border-slate-200 rounded-lg p-2.5"><div class="text-[11px] font-semibold text-emerald-800 mb-1.5">${mp}</div><div class="grid grid-cols-2 gap-1">`;
+            randSub.forEach(g => {
+              const plot = rep * 100 + pIdx++;
+              generatedFieldbook.push({ Plot: plot, Rep: rep, Main_Plot_Factor: mp, Genotype: g });
+              html += `<div class="bg-slate-50 border border-slate-200 rounded px-2 py-1 text-[11px] font-mono-num"><span class="text-slate-400">${plot}:</span> <span class="font-semibold">${escapeHtml(g)}</span></div>`;
+            });
+            html += `</div></div>`;
+          });
+          html += `</div></div>`;
+        }
+      } else if (type === 'ALPHA') {
+        const k = Math.max(2, Number(document.getElementById('desBlockSize').value) || 5);
+        if (v % k !== 0) { alert(`For Alpha Lattice, Genotypes (${v}) must be divisible by Plots per Incomplete Block (${k}).`); return; }
+        const s = v / k;
+        const entries = Array.from({ length: v }, (_, i) => customLines[i] || `G-${String(i + 1).padStart(2, '0')}`);
+        for (let rep = 1; rep <= r; rep++) {
+          const rand = shuffle(entries);
+          html += `<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-2.5"><div class="text-xs font-semibold text-slate-800">Replication ${rep} (${s} Blocks × ${k} Plots)</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">`;
+          let plotIdx = 1;
+          for (let blk = 1; blk <= s; blk++) {
+            const slice = rand.slice((blk - 1) * k, blk * k);
+            html += `<div class="bg-white border border-slate-200 rounded-lg p-2.5"><div class="text-[11px] font-semibold text-emerald-800 mb-1.5">Sub-Block ${blk}</div><div class="grid grid-cols-3 gap-1.5">`;
+            slice.forEach(g => {
+              const plot = rep * 100 + plotIdx++;
+              generatedFieldbook.push({ Plot: plot, Rep: rep, Block: blk, Genotype: g });
+              html += `<div class="bg-slate-50 border border-slate-200 rounded px-2 py-1 text-[11px] font-mono-num"><span class="text-slate-400">${plot}:</span> <span class="font-semibold text-slate-900">${escapeHtml(g)}</span></div>`;
+            });
+            html += `</div></div>`;
+          }
+          html += `</div></div>`;
+        }
+      } else {
+        const c = Math.max(2, Number(document.getElementById('desChecks').value) || 3);
+        const checks = Array.from({ length: c }, (_, i) => `Check-${i + 1}`);
+        const tests = Array.from({ length: v }, (_, i) => customLines[i] || `Test-${String(i + 1).padStart(3, '0')}`);
+        const perBlock = Math.ceil(v / r);
+        for (let blk = 1; blk <= r; blk++) {
+          const blockTests = tests.slice((blk - 1) * perBlock, blk * perBlock);
+          const combined = shuffle([...checks.map(name => ({ name, isCheck: true })), ...blockTests.map(name => ({ name, isCheck: false }))]);
+          html += `<div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60"><div class="text-xs font-semibold text-slate-800 mb-2">Augmented Block ${blk}</div><div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2">`;
+          combined.forEach((item, idx) => {
+            const plot = blk * 100 + (idx + 1);
+            generatedFieldbook.push({ Plot: plot, Block: blk, Check_Status: item.isCheck ? 'Check' : 'Test', Genotype: item.name });
+            html += `<div class="${item.isCheck ? 'bg-amber-50 border-amber-300' : 'bg-white border-slate-200'} border rounded-lg px-2.5 py-2 text-xs"><div class="text-[10px] font-mono-num ${item.isCheck ? 'text-amber-700' : 'text-slate-400'}">Plot ${plot} ${item.isCheck ? '• CHK' : ''}</div><div class="font-mono-num font-semibold text-slate-900 truncate">${escapeHtml(item.name)}</div></div>`;
+          });
+          html += `</div></div>`;
+        }
+      }
+
+      document.getElementById('fieldMapTitle').textContent = `${type} Randomized Field Layout`;
+      document.getElementById('fieldMapSubtitle').textContent = `Total Plots: ${generatedFieldbook.length} • Ready for CSV fieldbook export`;
+      document.getElementById('fieldStatsBadge').textContent = `${generatedFieldbook.length} Plots`;
+      document.getElementById('fieldStatsBadge').classList.remove('hidden');
+      document.getElementById('fieldMapContainer').innerHTML = html;
+      document.getElementById('btnDownloadFieldbook').disabled = false;
+    }
+
+    function downloadFieldbookCSV() {
+      if (!generatedFieldbook.length) return;
+      const cols = [...Object.keys(generatedFieldbook[0]), 'Trait_1', 'Trait_2'];
+      const lines = [cols.join(',')];
+      generatedFieldbook.forEach(row => lines.push([...Object.values(row), '', ''].join(',')));
+      triggerDownload(lines.join('\n'), 'BreedBook_Fieldbook_Layout.csv', 'text/csv');
+    }
+
+    // =========================================================================
+    // EXPORT & UTILITIES
+    // =========================================================================
+    function exportFullReportCSV() {
+      if (!lastAnalysisResult) return;
+      const r = lastAnalysisResult;
+      const lines = [
+        `BreedBook Pro Quantitative Genetics Report - Trait: ${r.traitCol} (${r.design})`,
+        `Grand Mean,${r.grandMean},H2 (%),${r.h2Broad},GCV (%),${r.gcv},PCV (%),${r.pcv},GAM (%),${r.gam},CV (%),${r.cv},CD 5%,${r.cd05}`,
+        '',
+        'Rank,Genotype,Type,Replications,Adjusted_Mean,Shrinkage_Score_Not_BLUP,Pct_Over_Grand_Mean'
+      ];
+      r.genotypeRows.forEach((g, idx) => {
+        lines.push(`${idx + 1},"${g.genotype}",${g.type},${g.n},${g.adjMean.toFixed(4)},${g.blup.toFixed(4)},${g.pctOver.toFixed(2)}`);
+      });
+      triggerDownload(lines.join('\n'), `BreedBook_${r.traitCol}_Analysis.csv`, 'text/csv');
+    }
+
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function fmt(num, digits = 2) {
+      if (num === null || num === undefined || !isFinite(num)) return '—';
+      return Number(num).toFixed(digits);
+    }
+
+    // =========================================================================
+    // GENETICS LAB - standalone calculators with explicit model assumptions
+    // =========================================================================
+    function toolNumber(id) {
+      const el = document.getElementById(id);
+      return el ? Number(el.value) : NaN;
+    }
+    function toolError(id, message) {
+      const el = document.getElementById(id);
+      el.innerHTML = `<p class="text-sm text-rose-700">${escapeHtml(message)}</p>`;
+    }
+    function toolTable(rows) {
+      return `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">${rows.map((r,i)=>`<tr class="${i===0?'bg-slate-100 font-semibold':''}">${r.map(c=>`<td class="border border-slate-200 px-2 py-1.5">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    }
+    function calculateGeneticParameters() {
+      const vg=toolNumber('qg-vg'), ve=toolNumber('qg-ve'), reps=toolNumber('qg-r'), mean=toolNumber('qg-mean');
+      if (![vg,ve,reps,mean].every(Number.isFinite) || vg<0 || ve<0 || !Number.isInteger(reps) || reps<1 || mean<=0) return toolError('qg-output','Enter non-negative variance components, a positive integer replication count, and a positive grand mean.');
+      const vp=vg+ve/reps;
+      if (vp<=0) return toolError('qg-output','Total phenotypic variance must be greater than zero.');
+      const h2=vg/vp, gcv=100*Math.sqrt(vg)/mean, pcv=100*Math.sqrt(vp)/mean, ga=2.063*Math.sqrt(vp)*h2, gam=100*ga/mean;
+      document.getElementById('qg-output').innerHTML=toolTable([
+        ['Parameter','Estimate','Definition'],
+        ['Phenotypic variance (entry mean)',fmt(vp,4),'σ²g + σ²e/r'],
+        ['Broad-sense heritability (entry mean)',fmt(100*h2,2)+'%','100 × σ²g / σ²p'],
+        ['GCV',fmt(gcv,2)+'%','100 × √σ²g / mean'],
+        ['PCV',fmt(pcv,2)+'%','100 × √σ²p / mean'],
+        ['Genetic advance (5% selection)',fmt(ga,4),'k × √σ²p × H²; k = 2.063'],
+        ['Genetic advance as % mean',fmt(gam,2)+'%','100 × GA / mean']
+      ]) + `<p class="text-[11px] text-slate-500 mt-2">Interpretation is conditional on the supplied variance components and balanced design. These are entry-mean estimates; use an appropriate mixed model for unbalanced data, multiple environments or complex designs.</p>`;
+    }
+    function erfApprox(x) {
+      const sign=x<0?-1:1; x=Math.abs(x);
+      const t=1/(1+0.3275911*x);
+      const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+      return sign*y;
+    }
+    function calculateHWE() {
+      const aa=toolNumber('hwe-aa'), ab=toolNumber('hwe-ab'), bb=toolNumber('hwe-bb');
+      if (![aa,ab,bb].every(Number.isFinite) || [aa,ab,bb].some(x=>!Number.isInteger(x)||x<0) || aa+ab+bb===0) return toolError('hwe-output','Enter non-negative integer genotype counts with a total greater than zero.');
+      const n=aa+ab+bb, p=(2*aa+ab)/(2*n), q=1-p;
+      const exp=[n*p*p,2*n*p*q,n*q*q];
+      if (exp.some(x=>x===0)) return toolError('hwe-output','At least one expected genotype count is zero. The Pearson test is not defined for this boundary case.');
+      const chi=(aa-exp[0])**2/exp[0]+(ab-exp[1])**2/exp[1]+(bb-exp[2])**2/exp[2];
+      const pval=1-erfApprox(Math.sqrt(chi/2)); // χ² survival function, df=1
+      document.getElementById('hwe-output').innerHTML=toolTable([
+        ['Measure','Observed','Expected under HWE'],
+        ['AA',aa,fmt(exp[0],3)],['Aa',ab,fmt(exp[1],3)],['aa',bb,fmt(exp[2],3)]
+      ])+`<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-xs"><div class="bg-slate-50 rounded-lg p-2">p(A)<strong class="block text-base">${fmt(p,5)}</strong></div><div class="bg-slate-50 rounded-lg p-2">q(a)<strong class="block text-base">${fmt(q,5)}</strong></div><div class="bg-slate-50 rounded-lg p-2">χ² (1 df)<strong class="block text-base">${fmt(chi,4)}</strong></div><div class="bg-slate-50 rounded-lg p-2">p-value<strong class="block text-base">${fmt(pval,5)}</strong></div></div><p class="text-[11px] text-slate-500 mt-2">Pearson goodness-of-fit test with 1 degree of freedom because p is estimated from the sample. If expected counts are small, use an exact test. HWE testing also requires appropriate sampling and unrelated diploid individuals.</p>`;
+    }
+    function calculateLinkage() {
+      const rec=toolNumber('link-rec'), par=toolNumber('link-par');
+      if (![rec,par].every(Number.isFinite)||rec<0||par<0||!Number.isInteger(rec)||!Number.isInteger(par)||rec+par===0) return toolError('link-output','Enter non-negative integer progeny counts with a total greater than zero.');
+      const r=rec/(rec+par);
+      let extra='';
+      if(r<0.5) {
+        const haldan= -50*Math.log(1-2*r);
+        const kosambi=25*Math.log((1+2*r)/(1-2*r));
+        extra=`<tr><td class="border px-2 py-1.5">Haldane map distance</td><td class="border px-2 py-1.5">${fmt(haldan,3)} cM</td></tr><tr><td class="border px-2 py-1.5">Kosambi map distance</td><td class="border px-2 py-1.5">${fmt(kosambi,3)} cM</td></tr>`;
+      } else extra='<tr><td colspan="2" class="border px-2 py-1.5">At r = 0.5, loci behave as unlinked; map distance cannot be estimated from this two-point fraction.</td></tr>';
+      document.getElementById('link-output').innerHTML=`<div class="rounded-lg bg-slate-50 p-3 text-sm">Recombination fraction <strong class="text-xl ml-2">${fmt(100*r,3)}%</strong><span class="block text-xs text-slate-500">${rec+par} total progeny</span></div><div class="overflow-x-auto mt-3"><table class="w-full text-xs border-collapse"><tr><td class="border px-2 py-1.5">Observed recombination fraction</td><td class="border px-2 py-1.5">${fmt(r,5)}</td></tr>${extra}</table></div><p class="text-[11px] text-slate-500 mt-2">Map functions account for multiple crossovers under their respective assumptions. Two-point mapping can underestimate distances; use three-point data or mapping software for robust linkage maps. Correctly identify parental and recombinant classes from the cross phase.</p>`;
+    }
+    function analyzeDNASequence() {
+      const raw=document.getElementById('seq-input').value;
+      const seq=raw.split(/\r?\n/).filter(line=>!line.trim().startsWith('>')).join('').replace(/\s/g,'').toUpperCase();
+      if(!seq) return toolError('seq-output','Paste a DNA sequence first.');
+      if(!/^[ACGT]+$/.test(seq)) return toolError('seq-output','Invalid DNA sequence. Only A, C, G and T are accepted; ambiguous bases are not silently counted.');
+      const counts={A:0,C:0,G:0,T:0}; for(const b of seq) counts[b]++;
+      const gc=100*(counts.G+counts.C)/seq.length;
+      const complement={A:'T',T:'A',C:'G',G:'C'};
+      const revcomp=[...seq].reverse().map(b=>complement[b]).join('');
+      const rna=seq.replace(/T/g,'U');
+      document.getElementById('seq-output').innerHTML=toolTable([
+        ['Sequence property','Result'],['Length',seq.length+' bp'],['A',counts.A],['C',counts.C],['G',counts.G],['T',counts.T],['GC content',fmt(gc,3)+'%'],['RNA transcript (5′→3′)',`<span class="font-mono break-all">${rna}</span>`],['Reverse complement (5′→3′)',`<span class="font-mono break-all">${revcomp}</span>`]
+      ])+`<button onclick="copyText('${revcomp}')" class="mt-2 text-xs px-3 py-1.5 border rounded-lg hover:bg-slate-50">Copy reverse complement</button><p class="text-[11px] text-slate-500 mt-2">The RNA output is the direct sequence conversion T→U (coding-strand representation). To obtain a transcript from a template strand, enter the appropriate strand orientation. Sequence orientation is not inferred.</p>`;
+    }
+    function copyText(value) { navigator.clipboard?.writeText(value).then(()=>{}).catch(()=>{}); }
+
+    function loadApiExample() {
+      const endpoint = document.getElementById('bb-api-endpoint').value;
+      const examples = {
+        '/v1/reml/blup': {y:[10.1,11.0,9.8,12.2,11.7,12.5],genotype:['G1','G1','G2','G2','G3','G3'],block:['B1','B2','B1','B2','B1','B2']},
+        '/v1/genomic/gblup': {y:[10.1,11.0,9.8,12.2,11.7],genotype_ids:['G1','G2','G3','G4','G5'],markers:[[0,1,2],[1,1,0],[2,0,1],[0,2,1],[1,0,2]]},
+        '/v1/gwas/scan': {y:[10.1,11.0,9.8,12.2,11.7,10.8,11.3,9.9],markers:[[0,1],[1,1],[2,0],[0,2],[1,0],[2,1],[0,0],[1,2]],marker_names:['SNP_1','SNP_2'],method:'lm'}
+      };
+      document.getElementById('bb-api-payload').value = JSON.stringify(examples[endpoint], null, 2);
+      updateApiDocsLink();
+    }
+    function updateApiDocsLink() {
+      const base = document.getElementById('bb-api-url').value.trim().replace(/\/$/, '');
+      const link = document.getElementById('bb-api-docs');
+      link.href = base ? base + '/docs' : '#';
+    }
+    async function runResearchApi() {
+      const base = document.getElementById('bb-api-url').value.trim().replace(/\/$/, '');
+      const endpoint = document.getElementById('bb-api-endpoint').value;
+      const status = document.getElementById('bb-api-status');
+      const output = document.getElementById('bb-api-output');
+      output.classList.remove('hidden'); output.textContent = '';
+      if (!base || !/^https?:\/\//i.test(base)) { status.textContent = 'Enter your deployed API URL first.'; return; }
+      let payload;
+      try { payload = JSON.parse(document.getElementById('bb-api-payload').value); }
+      catch (e) { status.textContent = 'Invalid JSON: ' + e.message; return; }
+      status.textContent = 'Running…';
+      try {
+        const response = await fetch(base + endpoint, {method:'POST',headers:{'Content-Type':'application/json', ...(document.getElementById('bb-api-key').value ? {'X-API-Key':document.getElementById('bb-api-key').value} : {})},body:JSON.stringify(payload)});
+        const data = await response.json();
+        output.textContent = JSON.stringify(data, null, 2);
+        status.textContent = response.ok ? 'Completed (HTTP ' + response.status + ')' : 'API returned HTTP ' + response.status;
+      } catch (e) { status.textContent = 'Request failed: ' + e.message + '. Check API deployment, HTTPS and CORS settings.'; }
+    }
+    document.getElementById('bb-api-url')?.addEventListener('input', updateApiDocsLink);
+    loadApiExample();
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+  </script>
+</body>
+</html>
+
+   
